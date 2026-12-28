@@ -53,6 +53,7 @@ public class MainActivity extends AppCompatActivity {
     private static final int CORNER_RADIUS_BAR_ITEM_DP = 10; // Stejné rohy pro Menu, Konec hry, Čas, Sazba, Cena
 
     private static final float LABEL_TEXT_SIZE_DP = 24f;   // Velikost písma popisků (Hráč 1, Hráč 2, Náběhy)
+    private static final float BAR_TEXT_SIZE_DP = 18f;     // Velikost písma ve spodní liště (Čas, Sazba, Cena, Konec hry, Menu)
 
     private int score1 = 0, score2 = 0, innings = 1, activePlayer = 1;
     private boolean isMinusMode = false, isGameOver = false;
@@ -132,13 +133,25 @@ public class MainActivity extends AppCompatActivity {
             tvInningsLabel.setTextSize(TypedValue.COMPLEX_UNIT_DIP, LABEL_TEXT_SIZE_DP);
         }
 
+        // Stejná velikost písma 18 dp pro displeje a tlačítka ve spodní liště
+        tvTime.setTextSize(TypedValue.COMPLEX_UNIT_DIP, BAR_TEXT_SIZE_DP);
+        tvRate.setTextSize(TypedValue.COMPLEX_UNIT_DIP, BAR_TEXT_SIZE_DP);
+        tvPrice.setTextSize(TypedValue.COMPLEX_UNIT_DIP, BAR_TEXT_SIZE_DP);
+        btnGameOver.setTextSize(TypedValue.COMPLEX_UNIT_DIP, BAR_TEXT_SIZE_DP);
+        btnSettings.setTextSize(TypedValue.COMPLEX_UNIT_DIP, BAR_TEXT_SIZE_DP);
+
         btnSwitchPlayer.setOnClickListener(v -> {
-            boolean limitReached = (innings >= maxInnings) || (score1 >= maxScore) || (score2 >= maxScore);
-            if (activePlayer == 1) {
-                activePlayer = 2;
-            } else if (!limitReached) {
-                activePlayer = 1;
-                innings++;
+            if (isMinusMode) {
+                innings = Math.max(1, innings - 1);
+                isMinusMode = false;
+            } else {
+                boolean limitReached = (innings >= maxInnings) || (score1 >= maxScore) || (score2 >= maxScore);
+                if (activePlayer == 1) {
+                    activePlayer = 2;
+                } else if (!limitReached) {
+                    activePlayer = 1;
+                    innings++;
+                }
             }
             updateUI();
         });
