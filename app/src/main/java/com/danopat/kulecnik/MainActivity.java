@@ -1,0 +1,282 @@
+package com.danopat.kulecnik;
+
+import android.app.AlertDialog;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.InputType;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+import java.util.Locale;
+
+public class MainActivity extends AppCompatActivity {
+
+    private int score1 = 0, score2 = 0, innings = 1, activePlayer = 1;
+    private boolean isMinusMode = false, isGameOver = false;
+    private long elapsedHalfSeconds = 0;
+
+    private int hourlyRate, maxInnings, maxScore;
+    private String savedPassword;
+    private SharedPreferences prefs;
+
+    private TextView tvPlayer1Label, tvPlayer2Label, tvScore1, tvScore2, tvInnings;
+    private TextView tvTime, tvRate, tvPrice;
+    private Button btnAdd1, btnAdd2, btnAdd10, btnAdd20, btnMinus, btnSwitchPlayer;
+
+    private final Handler timerHandler = new Handler(Looper.getMainLooper());
+    private final Runnable timerRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!isGameOver) {
+                elapsedHalfSeconds++;
+                updateTimeAndPrice();
+                timerHandler.postDelayed(this, 500);
+            }
+        }
+    };
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        prefs = getSharedPreferences("kulecnik_prefs", MODE_PRIVATE);
+        hourlyRate = prefs.getInt("hourly_rate", 100);
+        maxInnings = prefs.getInt("max_innings", 99);
+        maxScore = prefs.getInt("max_score", 999);
+        savedPassword = prefs.getString("app_password", "1234");
+
+        initViews();
+
+        ImageView splash = findViewById(R.id.splashImage);
+        LinearLayout mainLayout = findViewById(R.id.mainLayout);
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            splash.setVisibility(View.GONE);
+            mainLayout.setVisibility(View.VISIBLE);
+            timerHandler.postDelayed(timerRunnable, 500);
+        }, 3000);
+
+        updateUI();
+    }
+
+    private void initViews() {
+        tvPlayer1Label = findViewById(R.id.tvPlayer1Label);
+        tvPlayer2Label = findViewById(R.id.tvPlayer2Label);
+        tvScore1 = findViewById(R.id.tvScore1);
+        tvScore2 = findViewById(R.id.tvScore2);
+        tvInnings = findViewById(R.id.tvInnings);
+        tvTime = findViewById(R.id.tvTime);
+        tvRate = findViewById(R.id.tvRate);
+        tvPrice = findViewById(R.id.tvPrice);
+
+        btnSwitchPlayer = findViewById(R.id.btnSwitchPlayer);
+        btnAdd1 = findViewById(R.id.btnAdd1);
+        btnAdd2 = findViewById(R.id.btnAdd2);
+        btnAdd10 = findViewById(R.id.btnAdd10);
+        btnAdd20 = findViewById(R.id.btnAdd20);
+        btnMinus = findViewById(R.id.btnMinus);
+
+        btnSwitchPlayer.setOnClickListener(v -> {
+            boolean limitReached = (innings >= maxInnings) || (score1 >= maxScore) || (score2 >= maxScore);
+            if (activePlayer == 1) {
+                activePlayer = 2;
+            } else if (!limitReached) {
+                activePlayer = 1;
+                innings++;
+            }
+            updateUI();
+        });
+
+        btnAdd1.setOnClickListener(v -> addPoints(1));
+        btnAdd2.setOnClickListener(v -> addPoints(2));
+        btnAdd10.setOnClickListener(v -> addPoints(10));
+        btnAdd20.setOnClickListener(v -> addPoints(20));
+
+        btnMinus.setOnClickListener(v -> {
+            isMinusMode = !isMinusMode;
+            updateUI();
+        });
+
+        findViewById(R.id.btnReset).setOnClickListener(v -> confirmReset());
+        findViewById(R.id.btnGameOver).setOnClickListener(v -> confirmGameOver());
+        findViewById(R.id.btnSettings).setOnClickListener(v -> showSettingsMenu());
+    }
+
+    private void addPoints(int value) {
+        int delta = isMinusMode ? -value : value;
+        if (activePlayer == 1) {
+            score1 = Math.max(0, Math.min(maxScore, score1 + delta));
+        } else {
+            score2 = Math.max(0, Math.min(maxScore, score2 + delta));
+        }
+        if (isMinusMode) isMinusMode = false;
+        updateUI();
+    }
+
+    private void updateUI() {
+        tvScore1.setText(String.valueOf(score1));
+        tvScore2.setText(String.valueOf(score2));
+        tvInnings.setText(String.valueOf(innings));
+        tvRate.setText("Sazba: " + hourlyRate + " Kč/h");
+
+        boolean limitReached = (innings >= maxInnings) || (score1 >= maxScore) || (score2 >= maxScore);
+        int bgColor = limitReached ? Color.parseColor("#B71C1C") : Color.parseColor("#050C17");
+        tvScore1.setBackgroundColor(bgColor);
+        tvScore2.setBackgroundColor(bgColor);
+
+        tvPlayer1Label.setTextColor(activePlayer == 1 ? Color.parseColor("#FFD54F") : Color.WHITE);
+        tvPlayer2Label.setTextColor(activePlayer == 2 ? Color.parseColor("#FFD54F") : Color.WHITE);
+
+        int btnColor = isMinusMode ? Color.parseColor("#D32F2F") : Color.parseColor("#2E7D32");
+        String prefix = isMinusMode ? "-" : "";
+        btnAdd1.setBackgroundColor(btnColor); btnAdd1.setText(prefix + "1");
+        btnAdd2.setBackgroundColor(btnColor); btnAdd2.setText(prefix + "2");
+        btnAdd10.setBackgroundColor(btnColor); btnAdd10.setText(prefix + "10");
+        btnAdd20.setBackgroundColor(btnColor); btnAdd20.setText(prefix + "20");
+        btnMinus.setBackgroundColor(isMinusMode ? Color.parseColor("#FFA000") : Color.parseColor("#6A1B9A"));
+
+        updateTimeAndPrice();
+    }
+
+    private void updateTimeAndPrice() {
+        long seconds = elapsedHalfSeconds / 2;
+        String sep = (elapsedHalfSeconds % 2 == 0) ? ":" : " ";
+        long h = seconds / 3600;
+        long m = (seconds % 3600) / 60;
+        tvTime.setText(String.format(Locale.getDefault(), "Čas: %02d%s%02d", h, sep, m));
+
+        int price = (int) Math.round((seconds / 3600.0) * hourlyRate);
+        tvPrice.setText("Cena: " + price + " Kč");
+    }
+
+    private void resetGame() {
+        score1 = 0; score2 = 0; innings = 1; activePlayer = 1;
+        elapsedHalfSeconds = 0; isMinusMode = false; isGameOver = false;
+        timerHandler.removeCallbacks(timerRunnable);
+        timerHandler.postDelayed(timerRunnable, 500);
+        updateUI();
+    }
+
+    private void confirmReset() {
+        new AlertDialog.Builder(this)
+                .setTitle("Vynulovat hru")
+                .setMessage("Opravdu chcete vynulovat skóre, náběhy a čas?")
+                .setPositiveButton("Ano", (d, w) -> resetGame())
+                .setNegativeButton("Zrušit", null)
+                .show();
+    }
+
+    private void confirmGameOver() {
+        new AlertDialog.Builder(this)
+                .setTitle("Ukončit hru")
+                .setMessage("Opravdu chcete ukončit hru a zobrazit vyúčtování?")
+                .setPositiveButton("Ano", (d, w) -> showGameOverSummary())
+                .setNegativeButton("Zrušit", null)
+                .show();
+    }
+
+    private void showGameOverSummary() {
+        isGameOver = true;
+        long seconds = elapsedHalfSeconds / 2;
+        String timeStr = String.format(Locale.getDefault(), "%02d:%02d", seconds / 3600, (seconds % 3600) / 60);
+        int price = (int) Math.round((seconds / 3600.0) * hourlyRate);
+        String winner = score1 > score2 ? "Vítěz: Hráč 1" : (score2 > score1 ? "Vítěz: Hráč 2" : "Remíza");
+
+        new AlertDialog.Builder(this)
+                .setTitle(winner)
+                .setMessage("Skóre: " + score1 + " : " + score2 + "\nNáběhy: " + innings + "\nČas hry: " + timeStr + "\n\nCena: " + price + " Kč")
+                .setCancelable(false)
+                .setPositiveButton("Nová hra", (d, w) -> resetGame())
+                .show();
+    }
+
+    private void showSettingsMenu() {
+        String[] items = {"Nastavení sazby", "Maximum náběhů", "Maximální skóre", "Změna hesla", "Ukončit aplikaci"};
+        new AlertDialog.Builder(this)
+                .setTitle("Nastavení")
+                .setItems(items, (dialog, which) -> {
+                    switch (which) {
+                        case 0: promptPasswordThenRate(); break;
+                        case 1: promptNumber("Maximum náběhů (1–99)", maxInnings, 1, 99, val -> {
+                            maxInnings = val; prefs.edit().putInt("max_innings", val).apply(); updateUI();
+                        }); break;
+                        case 2: promptNumber("Maximální skóre (1–999)", maxScore, 1, 999, val -> {
+                            maxScore = val; prefs.edit().putInt("max_score", val).apply(); updateUI();
+                        }); break;
+                        case 3: promptChangePassword(); break;
+                        case 4: finishAffinity(); break;
+                    }
+                }).show();
+    }
+
+    private void promptPasswordThenRate() {
+        EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        new AlertDialog.Builder(this)
+                .setTitle("Zadejte heslo")
+                .setView(input)
+                .setPositiveButton("OK", (d, w) -> {
+                    if (input.getText().toString().equals(savedPassword)) {
+                        promptNumber("Nová sazba (Kč/hod)", hourlyRate, 0, 9999, val -> {
+                            hourlyRate = val; prefs.edit().putInt("hourly_rate", val).apply(); updateUI();
+                        });
+                    } else {
+                        Toast.makeText(this, "Nesprávné heslo!", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton("Zrušit", null).show();
+    }
+
+    private void promptChangePassword() {
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        EditText oldP = new EditText(this); oldP.setHint("Původní heslo");
+        oldP.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        EditText newP = new EditText(this); newP.setHint("Nové heslo");
+        newP.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        layout.addView(oldP); layout.addView(newP);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Změna hesla (výchozí: 1234)")
+                .setView(layout)
+                .setPositiveButton("Uložit", (d, w) -> {
+                    if (!oldP.getText().toString().equals(savedPassword)) {
+                        Toast.makeText(this, "Původní heslo nesouhlasí!", Toast.LENGTH_SHORT).show();
+                    } else if (!newP.getText().toString().isEmpty()) {
+                        savedPassword = newP.getText().toString();
+                        prefs.edit().putString("app_password", savedPassword).apply();
+                        Toast.makeText(this, "Heslo změněno", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton("Zrušit", null).show();
+    }
+
+    private interface IntCallback { void onResult(int val); }
+
+    private void promptNumber(String title, int current, int min, int max, IntCallback cb) {
+        EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_NUMBER);
+        input.setText(String.valueOf(current));
+        new AlertDialog.Builder(this)
+                .setTitle(title)
+                .setView(input)
+                .setPositiveButton("Uložit", (d, w) -> {
+                    try {
+                        int val = Integer.parseInt(input.getText().toString());
+                        if (val >= min && val <= max) cb.onResult(val);
+                        else Toast.makeText(this, "Hodnota mimo rozsah!", Toast.LENGTH_SHORT).show();
+                    } catch (NumberFormatException e) {
+                        Toast.makeText(this, "Neplatné číslo!", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton("Zrušit", null).show();
+    }
+}
