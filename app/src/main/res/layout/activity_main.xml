@@ -301,7 +301,7 @@
                 android:paddingRight="16dp"
                 android:text="Čas: 00:00"
                 android:textColor="#4FC3F7"
-                android:textSize="18sp"
+                android:textSize="18dp"
                 android:textStyle="bold"
                 android:typeface="monospace" />
 
@@ -316,7 +316,7 @@
                 android:paddingRight="16dp"
                 android:text="Sazba: 100 Kč/h"
                 android:textColor="#FFD54F"
-                android:textSize="18sp"
+                android:textSize="18dp"
                 android:textStyle="bold"
                 android:typeface="monospace" />
 
@@ -331,7 +331,7 @@
                 android:paddingRight="16dp"
                 android:text="Cena: 0 Kč"
                 android:textColor="#81C784"
-                android:textSize="18sp"
+                android:textSize="18dp"
                 android:textStyle="bold"
                 android:typeface="monospace" />
 
@@ -341,15 +341,20 @@
                 android:layout_height="52dp"
                 android:layout_marginLeft="18dp"
                 android:background="#1565C0"
+                android:gravity="center"
+                android:includeFontPadding="false"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:paddingLeft="18dp"
+                android:paddingTop="0dp"
                 android:paddingRight="18dp"
+                android:paddingBottom="0dp"
                 android:text="Konec hry"
+                android:textAllCaps="false"
                 android:textColor="#FFFFFF"
-                android:textSize="18sp"
+                android:textSize="18dp"
                 android:textStyle="bold" />
 
             <Button
@@ -358,15 +363,20 @@
                 android:layout_height="52dp"
                 android:layout_marginLeft="18dp"
                 android:background="#050050"
+                android:gravity="center"
+                android:includeFontPadding="false"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:paddingLeft="18dp"
+                android:paddingTop="0dp"
                 android:paddingRight="18dp"
+                android:paddingBottom="0dp"
                 android:text="Menu"
+                android:textAllCaps="false"
                 android:textColor="#FFFFFF"
-                android:textSize="18sp"
+                android:textSize="18dp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
