@@ -1,6 +1,7 @@
 package com.danopat.kulecnik;
 
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -9,6 +10,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.InputFilter;
 import android.text.InputType;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
@@ -20,6 +22,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
@@ -283,6 +286,25 @@ public class MainActivity extends AppCompatActivity {
         return container;
     }
 
+    private TextView createDialogTitle(String text) {
+        float density = getResources().getDisplayMetrics().density;
+        TextView tvTitle = new TextView(this);
+        tvTitle.setText(text);
+        tvTitle.setTextColor(Color.parseColor("#FFD54F"));
+        tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        tvTitle.setTypeface(null, Typeface.BOLD);
+        tvTitle.setGravity(Gravity.CENTER);
+        tvTitle.setSingleLine(true);
+        tvTitle.setPadding(0, 0, 0, (int) (14 * density));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        params.gravity = Gravity.CENTER_HORIZONTAL;
+        tvTitle.setLayoutParams(params);
+        return tvTitle;
+    }
+
     private Button createDialogButton(String text, int fillColor) {
         float density = getResources().getDisplayMetrics().density;
         Button btn = new Button(this);
@@ -290,6 +312,7 @@ public class MainActivity extends AppCompatActivity {
         btn.setTextColor(Color.WHITE);
         btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         btn.setTypeface(null, Typeface.BOLD);
+        btn.setSingleLine(true);
         btn.setMinWidth(0);
         btn.setMinimumWidth(0);
         btn.setMinHeight(0);
@@ -317,6 +340,7 @@ public class MainActivity extends AppCompatActivity {
         input.setTextColor(Color.WHITE);
         input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         input.setGravity(Gravity.CENTER);
+        input.setSingleLine(true);
         input.setInputType(inputType);
         input.setPadding((int) (16 * density), (int) (12 * density), (int) (16 * density), (int) (12 * density));
         input.setBackground(createBoxBackground(
@@ -329,8 +353,8 @@ public class MainActivity extends AppCompatActivity {
         int width = ViewGroup.LayoutParams.WRAP_CONTENT;
         if (maxDigits > 0) {
             input.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-            input.setFilters(new android.text.InputFilter[]{
-                    new android.text.InputFilter.LengthFilter(maxDigits)
+            input.setFilters(new InputFilter[]{
+                    new InputFilter.LengthFilter(maxDigits)
             });
             StringBuilder sample = new StringBuilder();
             for (int i = 0; i < maxDigits; i++) {
@@ -338,8 +362,11 @@ public class MainActivity extends AppCompatActivity {
             }
             float textWidth = input.getPaint().measureText(sample.toString());
             width = (int) Math.ceil(textWidth) + (int) (40 * density);
+        } else if (hint != null) {
+            float hintWidth = input.getPaint().measureText(hint);
+            width = (int) Math.ceil(hintWidth) + (int) (48 * density);
         } else {
-            input.setMinEms(8);
+            input.setMinEms(6);
         }
 
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
@@ -352,25 +379,22 @@ public class MainActivity extends AppCompatActivity {
         return input;
     }
 
-    private AlertDialog showCustomDialog(View view, boolean cancelable) {
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setView(view)
-                .setCancelable(cancelable)
-                .create();
+    private Dialog showCustomDialog(View view, boolean cancelable) {
+        // Čistý Dialog bez systémového AlertDialog rámečku, který vynucuje minimální šířku okna
+        Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(view);
+        dialog.setCancelable(cancelable);
+        dialog.setCanceledOnTouchOutside(cancelable);
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             dialog.getWindow().setLayout(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
             );
+            dialog.getWindow().setGravity(Gravity.CENTER);
         }
         dialog.show();
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setLayout(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-            );
-        }
         return dialog;
     }
 
@@ -378,12 +402,8 @@ public class MainActivity extends AppCompatActivity {
         float density = getResources().getDisplayMetrics().density;
         LinearLayout container = createDialogContainer();
 
-        TextView tvTitle = new TextView(this);
-        tvTitle.setText(title);
-        tvTitle.setTextColor(Color.parseColor("#FFD54F"));
+        TextView tvTitle = createDialogTitle(title);
         tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
-        tvTitle.setTypeface(null, Typeface.BOLD);
-        tvTitle.setGravity(Gravity.CENTER);
         tvTitle.setPadding(0, 0, 0, (int) (12 * density));
         container.addView(tvTitle);
 
@@ -393,11 +413,21 @@ public class MainActivity extends AppCompatActivity {
         tvMsg.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
         tvMsg.setGravity(Gravity.CENTER);
         tvMsg.setPadding(0, 0, 0, (int) (20 * density));
+        LinearLayout.LayoutParams msgParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        msgParams.gravity = Gravity.CENTER_HORIZONTAL;
+        tvMsg.setLayoutParams(msgParams);
         container.addView(tvMsg);
 
         LinearLayout btnRow = new LinearLayout(this);
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
         btnRow.setGravity(Gravity.CENTER);
+        btnRow.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
 
         Button btnCancel = createDialogButton("Zrušit", Color.parseColor("#1C1C1C"));
         LinearLayout.LayoutParams cancelParams = (LinearLayout.LayoutParams) btnCancel.getLayoutParams();
@@ -410,7 +440,7 @@ public class MainActivity extends AppCompatActivity {
         btnRow.addView(btnOk);
         container.addView(btnRow);
 
-        AlertDialog dialog = showCustomDialog(container, true);
+        Dialog dialog = showCustomDialog(container, true);
         btnCancel.setOnClickListener(v -> dialog.dismiss());
         btnOk.setOnClickListener(v -> {
             dialog.dismiss();
@@ -557,6 +587,12 @@ public class MainActivity extends AppCompatActivity {
         tvTitle.setTextColor(Color.WHITE);
         tvTitle.setGravity(Gravity.CENTER);
         tvTitle.setPadding(0, 0, 0, (int) (12 * density));
+        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        titleParams.gravity = Gravity.CENTER_HORIZONTAL;
+        tvTitle.setLayoutParams(titleParams);
         container.addView(tvTitle);
 
         TextView tvMsg = new TextView(this);
@@ -564,6 +600,12 @@ public class MainActivity extends AppCompatActivity {
         tvMsg.setTextColor(Color.WHITE);
         tvMsg.setGravity(Gravity.CENTER);
         tvMsg.setPadding(0, 0, 0, (int) (20 * density));
+        LinearLayout.LayoutParams msgParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        msgParams.gravity = Gravity.CENTER_HORIZONTAL;
+        tvMsg.setLayoutParams(msgParams);
         container.addView(tvMsg);
 
         Button btnNewGame = createDialogButton("Nová hra", Color.parseColor("#1565C0"));
@@ -573,7 +615,7 @@ public class MainActivity extends AppCompatActivity {
         btnNewGame.setLayoutParams(btnParams);
         container.addView(btnNewGame);
 
-        AlertDialog dialog = showCustomDialog(container, false);
+        Dialog dialog = showCustomDialog(container, false);
 
         btnNewGame.setOnClickListener(v -> {
             dialog.dismiss();
@@ -585,12 +627,8 @@ public class MainActivity extends AppCompatActivity {
         float density = getResources().getDisplayMetrics().density;
         LinearLayout container = createDialogContainer();
 
-        TextView tvTitle = new TextView(this);
-        tvTitle.setText("Menu");
-        tvTitle.setTextColor(Color.parseColor("#FFD54F"));
+        TextView tvTitle = createDialogTitle("Menu");
         tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
-        tvTitle.setTypeface(null, Typeface.BOLD);
-        tvTitle.setGravity(Gravity.CENTER);
         tvTitle.setPadding(0, 0, 0, (int) (16 * density));
         container.addView(tvTitle);
 
@@ -610,7 +648,7 @@ public class MainActivity extends AppCompatActivity {
                 "Ukončit aplikaci"
         };
 
-        AlertDialog dialog = showCustomDialog(container, true);
+        Dialog dialog = showCustomDialog(container, true);
 
         for (int i = 0; i < labels.length; i++) {
             final int index = i;
@@ -652,14 +690,7 @@ public class MainActivity extends AppCompatActivity {
         float density = getResources().getDisplayMetrics().density;
         LinearLayout container = createDialogContainer();
 
-        TextView tvTitle = new TextView(this);
-        tvTitle.setText("Zadejte heslo");
-        tvTitle.setTextColor(Color.parseColor("#FFD54F"));
-        tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
-        tvTitle.setTypeface(null, Typeface.BOLD);
-        tvTitle.setGravity(Gravity.CENTER);
-        tvTitle.setPadding(0, 0, 0, (int) (14 * density));
-        container.addView(tvTitle);
+        container.addView(createDialogTitle("Zadejte heslo"));
 
         EditText input = createDialogInput("Heslo", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD, 0);
         container.addView(input);
@@ -667,6 +698,10 @@ public class MainActivity extends AppCompatActivity {
         LinearLayout btnRow = new LinearLayout(this);
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
         btnRow.setGravity(Gravity.CENTER);
+        btnRow.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
 
         Button btnCancel = createDialogButton("Zrušit", Color.parseColor("#1C1C1C"));
         LinearLayout.LayoutParams cancelParams = (LinearLayout.LayoutParams) btnCancel.getLayoutParams();
@@ -678,7 +713,7 @@ public class MainActivity extends AppCompatActivity {
         btnRow.addView(btnOk);
         container.addView(btnRow);
 
-        AlertDialog dialog = showCustomDialog(container, true);
+        Dialog dialog = showCustomDialog(container, true);
         btnCancel.setOnClickListener(v -> dialog.dismiss());
         btnOk.setOnClickListener(v -> {
             dialog.dismiss();
@@ -696,14 +731,7 @@ public class MainActivity extends AppCompatActivity {
         float density = getResources().getDisplayMetrics().density;
         LinearLayout container = createDialogContainer();
 
-        TextView tvTitle = new TextView(this);
-        tvTitle.setText("Změna hesla (výchozí: 1234)");
-        tvTitle.setTextColor(Color.parseColor("#FFD54F"));
-        tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
-        tvTitle.setTypeface(null, Typeface.BOLD);
-        tvTitle.setGravity(Gravity.CENTER);
-        tvTitle.setPadding(0, 0, 0, (int) (14 * density));
-        container.addView(tvTitle);
+        container.addView(createDialogTitle("Změna hesla (výchozí: 1234)"));
 
         EditText oldP = createDialogInput("Původní heslo", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD, 0);
         EditText newP = createDialogInput("Nové heslo", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD, 0);
@@ -713,6 +741,10 @@ public class MainActivity extends AppCompatActivity {
         LinearLayout btnRow = new LinearLayout(this);
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
         btnRow.setGravity(Gravity.CENTER);
+        btnRow.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
 
         Button btnCancel = createDialogButton("Zrušit", Color.parseColor("#1C1C1C"));
         LinearLayout.LayoutParams cancelParams = (LinearLayout.LayoutParams) btnCancel.getLayoutParams();
@@ -724,7 +756,7 @@ public class MainActivity extends AppCompatActivity {
         btnRow.addView(btnSave);
         container.addView(btnRow);
 
-        AlertDialog dialog = showCustomDialog(container, true);
+        Dialog dialog = showCustomDialog(container, true);
         btnCancel.setOnClickListener(v -> dialog.dismiss());
         btnSave.setOnClickListener(v -> {
             if (!oldP.getText().toString().equals(savedPassword)) {
@@ -744,14 +776,7 @@ public class MainActivity extends AppCompatActivity {
         float density = getResources().getDisplayMetrics().density;
         LinearLayout container = createDialogContainer();
 
-        TextView tvTitle = new TextView(this);
-        tvTitle.setText(title);
-        tvTitle.setTextColor(Color.parseColor("#FFD54F"));
-        tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
-        tvTitle.setTypeface(null, Typeface.BOLD);
-        tvTitle.setGravity(Gravity.CENTER);
-        tvTitle.setPadding(0, 0, 0, (int) (14 * density));
-        container.addView(tvTitle);
+        container.addView(createDialogTitle(title));
 
         int maxDigits = String.valueOf(max).length();
         EditText input = createDialogInput(null, InputType.TYPE_CLASS_NUMBER, maxDigits);
@@ -762,6 +787,10 @@ public class MainActivity extends AppCompatActivity {
         LinearLayout btnRow = new LinearLayout(this);
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
         btnRow.setGravity(Gravity.CENTER);
+        btnRow.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
 
         Button btnCancel = createDialogButton("Zrušit", Color.parseColor("#1C1C1C"));
         LinearLayout.LayoutParams cancelParams = (LinearLayout.LayoutParams) btnCancel.getLayoutParams();
@@ -773,7 +802,7 @@ public class MainActivity extends AppCompatActivity {
         btnRow.addView(btnSave);
         container.addView(btnRow);
 
-        AlertDialog dialog = showCustomDialog(container, true);
+        Dialog dialog = showCustomDialog(container, true);
         btnCancel.setOnClickListener(v -> dialog.dismiss());
         btnSave.setOnClickListener(v -> {
             try {
