@@ -145,12 +145,14 @@ public class MainActivity extends AppCompatActivity {
                 innings = Math.max(1, innings - 1);
                 isMinusMode = false;
             } else {
-                boolean limitReached = (innings >= maxInnings) || (score1 >= maxScore) || (score2 >= maxScore);
-                if (activePlayer == 1) {
-                    activePlayer = 2;
-                } else if (!limitReached) {
-                    activePlayer = 1;
-                    innings++;
+                boolean scoreLimitReached = (score1 >= maxScore) || (score2 >= maxScore);
+                if (!scoreLimitReached) {
+                    if (activePlayer == 1) {
+                        activePlayer = 2;
+                    } else if (innings < maxInnings) {
+                        activePlayer = 1;
+                        innings++;
+                    }
                 }
             }
             updateUI();
@@ -189,6 +191,11 @@ public class MainActivity extends AppCompatActivity {
         tvRate.setText("Sazba: " + hourlyRate + " Kč/h");
 
         boolean limitReached = (innings >= maxInnings) || (score1 >= maxScore) || (score2 >= maxScore);
+        // Konec hry nastává při dosažení max. skóre nebo po dohrání posledního náběhu Hráčem 2
+        boolean isEndLocked = (score1 >= maxScore) || (score2 >= maxScore) || (innings >= maxInnings && activePlayer == 2);
+        // V režimu mínus umožníme opravu skóre/náběhů
+        boolean buttonsEnabled = !isEndLocked || isMinusMode;
+
         int bgColor = limitReached ? Color.parseColor("#B71C1C") : Color.parseColor("#050C17");
         int boxFill = Color.parseColor("#050C17");
         int inningsStroke = Color.parseColor(COLOR_BORDER_INNINGS);
@@ -230,23 +237,27 @@ public class MainActivity extends AppCompatActivity {
             tvPlayer2Label.setTypeface(null, Typeface.BOLD);
         }
 
-        // Kulatá tlačítka s rámečkem 2 dp
-        int btnColor = isMinusMode ? Color.parseColor("#D32F2F") : Color.parseColor("#2E7D32");
+        // Kulatá tlačítka s rámečkem 2 dp (při dosažení limitu neaktivní s šedým pozadím)
+        int disabledBg = Color.parseColor("#616161");
+        int disabledText = Color.parseColor("#BDBDBD");
+
+        int switchBg = buttonsEnabled ? Color.parseColor("#1565C0") : disabledBg;
+        int addBg = buttonsEnabled ? (isMinusMode ? Color.parseColor("#D32F2F") : Color.parseColor("#2E7D32")) : disabledBg;
+        int btnTextColor = buttonsEnabled ? Color.WHITE : disabledText;
         String prefix = isMinusMode ? "-" : "";
 
-        btnSwitchPlayer.setBackground(createCircleBackground(Color.parseColor("#1565C0"), whiteStroke, STROKE_WIDTH_BUTTON_DP));
+        btnSwitchPlayer.setEnabled(buttonsEnabled);
+        btnSwitchPlayer.setBackground(createCircleBackground(switchBg, whiteStroke, STROKE_WIDTH_BUTTON_DP));
+        btnSwitchPlayer.setTextColor(btnTextColor);
 
-        btnAdd1.setBackground(createCircleBackground(btnColor, whiteStroke, STROKE_WIDTH_BUTTON_DP));
-        btnAdd1.setText(prefix + "1");
-
-        btnAdd2.setBackground(createCircleBackground(btnColor, whiteStroke, STROKE_WIDTH_BUTTON_DP));
-        btnAdd2.setText(prefix + "2");
-
-        btnAdd10.setBackground(createCircleBackground(btnColor, whiteStroke, STROKE_WIDTH_BUTTON_DP));
-        btnAdd10.setText(prefix + "10");
-
-        btnAdd20.setBackground(createCircleBackground(btnColor, whiteStroke, STROKE_WIDTH_BUTTON_DP));
-        btnAdd20.setText(prefix + "20");
+        Button[] addButtons = {btnAdd1, btnAdd2, btnAdd10, btnAdd20};
+        String[] addValues = {"1", "2", "10", "20"};
+        for (int i = 0; i < addButtons.length; i++) {
+            addButtons[i].setEnabled(buttonsEnabled);
+            addButtons[i].setBackground(createCircleBackground(addBg, whiteStroke, STROKE_WIDTH_BUTTON_DP));
+            addButtons[i].setTextColor(btnTextColor);
+            addButtons[i].setText(prefix + addValues[i]);
+        }
 
         int minusColor = isMinusMode ? Color.parseColor("#FFA000") : Color.parseColor("#6A1B9A");
         btnMinus.setBackground(createCircleBackground(minusColor, whiteStroke, STROKE_WIDTH_BUTTON_DP));
@@ -718,7 +729,8 @@ public class MainActivity extends AppCompatActivity {
             message.setSpan(new ForegroundColorSpan(Color.parseColor("#FFCA28")), startS2, endS2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             message.setSpan(new StyleSpan(Typeface.BOLD), startS2, endS2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
-            message.append("\n");
+            message.append("
+");
         }
 
         // Náběhy a čas hry v jednom řádku oddělené 5 mezerami, celý řádek zvětšený o 1/2 (1.5x)
@@ -745,7 +757,9 @@ public class MainActivity extends AppCompatActivity {
         message.setSpan(new ForegroundColorSpan(Color.parseColor("#FFCA28")), startTimeNum, endTimeNum, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         message.setSpan(new StyleSpan(Typeface.BOLD), startTimeNum, endTimeNum, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
-        message.append("\n\n");
+        message.append("
+
+");
 
         // Řádek s cenou: "Cena: " 2x větší, "<číslo> Kč" 3x větší a červené (#FF0000)
         String priceLabel = "Cena: ";
