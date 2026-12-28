@@ -307,6 +307,10 @@ public class MainActivity extends AppCompatActivity {
         int price = (int) Math.round((seconds / 3600.0) * hourlyRate);
         String winner = score1 > score2 ? "Vítěz: Hráč 1" : (score2 > score1 ? "Vítěz: Hráč 2" : "Remíza");
 
+        // Nadpis dialogu (Vítěz) zvětšený 3x
+        SpannableString styledWinner = new SpannableString(winner);
+        styledWinner.setSpan(new RelativeSizeSpan(3.0f), 0, winner.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
         String s1 = String.valueOf(score1);
         String s2 = String.valueOf(score2);
         String scoreLine = "Skóre: " + s1 + " : " + s2;
@@ -334,7 +338,7 @@ public class MainActivity extends AppCompatActivity {
                .append("\nČas hry: ").append(timeStr)
                .append("\n\n");
 
-        // Řádek s cenou: "Cena: " 2x větší, "<číslo> Kč" 3x větší a zelené
+        // Řádek s cenou: "Cena: " 2x větší, "<číslo> Kč" 3x větší a červené (#FF0000)
         String priceLabel = "Cena: ";
         String priceValueAndUnit = price + " Kč";
 
@@ -347,11 +351,11 @@ public class MainActivity extends AppCompatActivity {
         message.append(priceValueAndUnit);
         int endPriceValue = message.length();
         message.setSpan(new RelativeSizeSpan(3.0f), startPriceValue, endPriceValue, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        message.setSpan(new ForegroundColorSpan(Color.parseColor("#81C784")), startPriceValue, endPriceValue, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        message.setSpan(new ForegroundColorSpan(Color.parseColor("#FF0000")), startPriceValue, endPriceValue, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         message.setSpan(new StyleSpan(Typeface.BOLD), startPriceValue, endPriceValue, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
         new AlertDialog.Builder(this)
-                .setTitle(winner)
+                .setTitle(styledWinner)
                 .setMessage(message)
                 .setCancelable(false)
                 .setPositiveButton("Nová hra", (d, w) -> resetGame())
