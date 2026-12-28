@@ -24,7 +24,7 @@
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1.5">
+            android:layout_weight="2.0">
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -38,7 +38,7 @@
                     android:layout_height="wrap_content"
                     android:text="Kulečník"
                     android:textColor="#FFFFFF"
-                    android:textSize="22sp"
+                    android:textSize="44sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -46,32 +46,14 @@
                     android:layout_height="wrap_content"
                     android:text="Design by Dan Opat"
                     android:textColor="#90CAF9"
-                    android:textSize="11sp" />
+                    android:textSize="22sp" />
             </LinearLayout>
-
-            <Button
-                android:id="@+id/btnSettings"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:layout_alignParentRight="true"
-                android:layout_centerVertical="true"
-                android:background="#1565C0"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:minWidth="0dp"
-                android:minHeight="0dp"
-                android:paddingLeft="16dp"
-                android:paddingRight="16dp"
-                android:text="Menu"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp"
-                android:textStyle="bold" />
         </RelativeLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="4.5"
+            android:layout_weight="4.3"
             android:gravity="center"
             android:orientation="horizontal">
 
@@ -171,7 +153,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="2.5"
+            android:layout_weight="2.3"
             android:gravity="center"
             android:orientation="horizontal">
 
@@ -179,7 +161,7 @@
                 android:id="@+id/btnSwitchPlayer"
                 android:layout_width="84dp"
                 android:layout_height="84dp"
-                android:layout_margin="9dp"
+                android:layout_margin="14dp"
                 android:background="#1565C0"
                 android:gravity="center"
                 android:insetTop="0dp"
@@ -197,7 +179,7 @@
                 android:id="@+id/btnAdd1"
                 android:layout_width="84dp"
                 android:layout_height="84dp"
-                android:layout_margin="9dp"
+                android:layout_margin="14dp"
                 android:background="#2E7D32"
                 android:gravity="center"
                 android:insetTop="0dp"
@@ -215,7 +197,7 @@
                 android:id="@+id/btnAdd2"
                 android:layout_width="84dp"
                 android:layout_height="84dp"
-                android:layout_margin="9dp"
+                android:layout_margin="14dp"
                 android:background="#2E7D32"
                 android:gravity="center"
                 android:insetTop="0dp"
@@ -233,7 +215,7 @@
                 android:id="@+id/btnAdd10"
                 android:layout_width="84dp"
                 android:layout_height="84dp"
-                android:layout_margin="9dp"
+                android:layout_margin="14dp"
                 android:background="#2E7D32"
                 android:gravity="center"
                 android:insetTop="0dp"
@@ -251,7 +233,7 @@
                 android:id="@+id/btnAdd20"
                 android:layout_width="84dp"
                 android:layout_height="84dp"
-                android:layout_margin="9dp"
+                android:layout_margin="14dp"
                 android:background="#2E7D32"
                 android:gravity="center"
                 android:insetTop="0dp"
@@ -269,7 +251,7 @@
                 android:id="@+id/btnMinus"
                 android:layout_width="84dp"
                 android:layout_height="84dp"
-                android:layout_margin="9dp"
+                android:layout_margin="14dp"
                 android:background="#6A1B9A"
                 android:gravity="center"
                 android:insetTop="0dp"
@@ -287,7 +269,7 @@
                 android:id="@+id/btnReset"
                 android:layout_width="84dp"
                 android:layout_height="84dp"
-                android:layout_margin="9dp"
+                android:layout_margin="14dp"
                 android:background="#1C1C1C"
                 android:gravity="center"
                 android:insetTop="0dp"
@@ -305,7 +287,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1.5"
+            android:layout_weight="1.4"
             android:gravity="center"
             android:orientation="horizontal">
 
@@ -327,7 +309,7 @@
                 android:id="@+id/tvRate"
                 android:layout_width="wrap_content"
                 android:layout_height="40dp"
-                android:layout_marginLeft="12dp"
+                android:layout_marginLeft="16dp"
                 android:background="#050C17"
                 android:gravity="center"
                 android:paddingLeft="14dp"
@@ -338,12 +320,26 @@
                 android:textStyle="bold"
                 android:typeface="monospace" />
 
+            <TextView
+                android:id="@+id/tvPrice"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginLeft="16dp"
+                android:background="#050C17"
+                android:gravity="center"
+                android:paddingLeft="14dp"
+                android:paddingRight="14dp"
+                android:text="Cena: 0 Kč"
+                android:textColor="#81C784"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:typeface="monospace" />
+
             <Button
                 android:id="@+id/btnGameOver"
                 android:layout_width="wrap_content"
                 android:layout_height="40dp"
-                android:layout_marginLeft="12dp"
-                android:layout_marginRight="12dp"
+                android:layout_marginLeft="18dp"
                 android:background="#1565C0"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
@@ -356,19 +352,22 @@
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/tvPrice"
+            <Button
+                android:id="@+id/btnSettings"
                 android:layout_width="wrap_content"
                 android:layout_height="40dp"
-                android:background="#050C17"
-                android:gravity="center"
-                android:paddingLeft="14dp"
-                android:paddingRight="14dp"
-                android:text="Cena: 0 Kč"
-                android:textColor="#81C784"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:typeface="monospace" />
+                android:layout_marginLeft="18dp"
+                android:background="#102542"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
+                android:text="Menu"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>
