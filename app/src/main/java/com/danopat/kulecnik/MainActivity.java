@@ -473,7 +473,8 @@ public class MainActivity extends AppCompatActivity {
         message.setSpan(new ForegroundColorSpan(Color.parseColor("#FFCA28")), startS2, endS2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         message.setSpan(new StyleSpan(Typeface.BOLD), startS2, endS2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
-        message.append("\n");
+        message.append("
+");
 
         // Náběhy a čas hry v jednom řádku oddělené 5 mezerami, celý řádek zvětšený o 1/2 (1.5x)
         // Číslovky náběhů a času hry navíc zvětšené o 1/2 a obarvené žlutě (#FFCA28)
@@ -499,7 +500,9 @@ public class MainActivity extends AppCompatActivity {
         message.setSpan(new ForegroundColorSpan(Color.parseColor("#FFCA28")), startTimeNum, endTimeNum, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         message.setSpan(new StyleSpan(Typeface.BOLD), startTimeNum, endTimeNum, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
-        message.append("\n\n");
+        message.append("
+
+");
 
         // Řádek s cenou: "Cena: " 2x větší, "<číslo> Kč" 3x větší a červené (#FF0000)
         String priceLabel = "Cena: ";
@@ -562,6 +565,14 @@ public class MainActivity extends AppCompatActivity {
         tvTitle.setPadding(0, 0, 0, (int) (16 * density));
         container.addView(tvTitle);
 
+        LinearLayout buttonsWrapper = new LinearLayout(this);
+        buttonsWrapper.setOrientation(LinearLayout.VERTICAL);
+        buttonsWrapper.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
+        container.addView(buttonsWrapper);
+
         String[] labels = {
                 "Nastavení sazby",
                 "Maximum náběhů",
@@ -604,7 +615,7 @@ public class MainActivity extends AppCompatActivity {
                     case 4: confirmExitApp(); break;
                 }
             });
-            container.addView(itemBtn);
+            buttonsWrapper.addView(itemBtn);
         }
     }
 
