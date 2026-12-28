@@ -9,6 +9,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.Editable;
 import android.text.InputFilter;
 import android.text.InputType;
 import android.text.SpannableString;
@@ -261,7 +262,7 @@ public class MainActivity extends AppCompatActivity {
         return drawable;
     }
 
-    // --- POMOCNÉ METODY PRO SJEDNOCENÉ ZAOBLENÉ DIALOGY ---
+    // --- POMOCNÉ METODY PRO SJEDNOCENÉ ZAOBLENÉ DIALOGY A VLASTNÍ KLÁVESNICI ---
 
     private LinearLayout createDialogContainer() {
         float density = getResources().getDisplayMetrics().density;
@@ -341,6 +342,7 @@ public class MainActivity extends AppCompatActivity {
         input.setGravity(Gravity.CENTER);
         input.setSingleLine(true);
         input.setInputType(inputType);
+        input.setShowSoftInputOnFocus(false); // Potlačení systémové klávesnice
         input.setPadding((int) (16 * density), (int) (12 * density), (int) (16 * density), (int) (12 * density));
         input.setBackground(createBoxBackground(
                 Color.parseColor("#0A192F"),
@@ -373,9 +375,173 @@ public class MainActivity extends AppCompatActivity {
                 ViewGroup.LayoutParams.WRAP_CONTENT
         );
         params.gravity = Gravity.CENTER_HORIZONTAL;
-        params.bottomMargin = (int) (14 * density);
+        params.bottomMargin = (int) (12 * density);
         input.setLayoutParams(params);
         return input;
+    }
+
+    // Sdílená vestavěná číselná klávesnice pro všechna vstupní pole
+    private LinearLayout createNumericKeyboard(EditText[] inputs, Runnable onEnter, Runnable onCancel) {
+        float density = getResources().getDisplayMetrics().density;
+        int keyHeight = (int) (20 * density);
+        int keyMargin = (int) (3 * density);
+        int kbPadding = (int) (8 * density);
+
+        final EditText[] activeInput = new EditText[]{inputs[0]};
+
+        // Zvýraznění aktivního vstupního pole
+        Runnable updateFocusBorder = () -> {
+            for (EditText ed : inputs) {
+                boolean isFocused = (ed == activeInput[0]);
+                ed.setBackground(createBoxBackground(
+                        Color.parseColor("#0A192F"),
+                        Color.parseColor(isFocused ? COLOR_BORDER_ACTIVE : COLOR_BORDER_INACTIVE),
+                        isFocused ? 2 : 1,
+                        CORNER_RADIUS_BAR_ITEM_DP
+                ));
+            }
+        };
+
+        for (EditText ed : inputs) {
+            ed.setOnFocusChangeListener((v, hasFocus) -> {
+                if (hasFocus) {
+                    activeInput[0] = ed;
+                    updateFocusBorder.run();
+                }
+            });
+            ed.setOnClickListener(v -> {
+                activeInput[0] = ed;
+                ed.requestFocus();
+                updateFocusBorder.run();
+            });
+        }
+        inputs[0].requestFocus();
+        updateFocusBorder.run();
+
+        // Celá klávesnice v rámečku s kulatými rohy tloušťky 1 dp
+        LinearLayout kbContainer = new LinearLayout(this);
+        kbContainer.setOrientation(LinearLayout.VERTICAL);
+        kbContainer.setGravity(Gravity.CENTER_HORIZONTAL);
+        kbContainer.setPadding(kbPadding, kbPadding, kbPadding, kbPadding);
+        kbContainer.setBackground(createBoxBackground(
+                Color.parseColor("#0A192F"),
+                Color.parseColor(COLOR_BORDER_INACTIVE),
+                1,
+                12
+        ));
+        LinearLayout.LayoutParams kbParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        kbParams.gravity = Gravity.CENTER_HORIZONTAL;
+        kbParams.topMargin = (int) (4 * density);
+        kbContainer.setLayoutParams(kbParams);
+
+        String[][] rows = {
+                {"1", "2", "3", "4", "5"},
+                {"6", "7", "8", "9", "0"},
+                {"Enter", "Backspace", "Zrušit"}
+        };
+
+        for (int r = 0; r < rows.length; r++) {
+            LinearLayout rowLayout = new LinearLayout(this);
+            rowLayout.setOrientation(LinearLayout.HORIZONTAL);
+            rowLayout.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+            if (r < rows.length - 1) {
+                rowParams.bottomMargin = (int) (4 * density);
+            }
+            rowLayout.setLayoutParams(rowParams);
+
+            String[] keys = rows[r];
+            for (int c = 0; c < keys.length; c++) {
+                final String label = keys[c];
+                Button keyBtn = new Button(this);
+                keyBtn.setText(label);
+                keyBtn.setTextColor(Color.WHITE);
+                keyBtn.setAllCaps(false);
+                keyBtn.setSingleLine(true);
+                keyBtn.setTypeface(null, Typeface.BOLD);
+                keyBtn.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12);
+                keyBtn.setIncludeFontPadding(false);
+                keyBtn.setGravity(Gravity.CENTER);
+                keyBtn.setMinWidth(0);
+                keyBtn.setMinimumWidth(0);
+                keyBtn.setMinHeight(0);
+                keyBtn.setMinimumHeight(0);
+                keyBtn.setPadding((int) (8 * density), 0, (int) (8 * density), 0);
+
+                int fillColor = Color.parseColor("#1565C0");
+                if ("Enter".equals(label)) {
+                    fillColor = Color.parseColor("#2E7D32");
+                } else if ("Backspace".equals(label)) {
+                    fillColor = Color.parseColor("#6A1B9A");
+                } else if ("Zrušit".equals(label)) {
+                    fillColor = Color.parseColor("#B71C1C");
+                }
+
+                keyBtn.setBackground(createBoxBackground(
+                        fillColor,
+                        Color.parseColor(COLOR_BORDER_BUTTON),
+                        1,
+                        6
+                ));
+
+                LinearLayout.LayoutParams btnParams;
+                if (r < 2) {
+                    int numWidth = (int) (40 * density);
+                    btnParams = new LinearLayout.LayoutParams(numWidth, keyHeight);
+                } else {
+                    btnParams = new LinearLayout.LayoutParams(0, keyHeight, 1f);
+                }
+
+                if (c < keys.length - 1) {
+                    btnParams.rightMargin = keyMargin;
+                }
+                keyBtn.setLayoutParams(btnParams);
+
+                keyBtn.setOnClickListener(v -> {
+                    EditText target = activeInput[0];
+                    if ("Enter".equals(label)) {
+                        // Pokud je v okně více polí a nejsme na posledním, přejdeme na další pole; jinak potvrdíme
+                        int currentIdx = -1;
+                        for (int idx = 0; idx < inputs.length; idx++) {
+                            if (inputs[idx] == target) {
+                                currentIdx = idx;
+                                break;
+                            }
+                        }
+                        if (currentIdx >= 0 && currentIdx < inputs.length - 1) {
+                            inputs[currentIdx + 1].requestFocus();
+                            activeInput[0] = inputs[currentIdx + 1];
+                            updateFocusBorder.run();
+                        } else if (onEnter != null) {
+                            onEnter.run();
+                        }
+                    } else if ("Backspace".equals(label)) {
+                        Editable text = target.getText();
+                        int len = text.length();
+                        if (len > 0) {
+                            text.delete(len - 1, len);
+                        }
+                    } else if ("Zrušit".equals(label)) {
+                        if (onCancel != null) {
+                            onCancel.run();
+                        }
+                    } else {
+                        target.getText().append(label);
+                    }
+                });
+
+                rowLayout.addView(keyBtn);
+            }
+            kbContainer.addView(rowLayout);
+        }
+
+        return kbContainer;
     }
 
     private Dialog showCustomDialog(View view, boolean cancelable) {
@@ -391,6 +557,7 @@ public class MainActivity extends AppCompatActivity {
                     ViewGroup.LayoutParams.WRAP_CONTENT
             );
             dialog.getWindow().setGravity(Gravity.CENTER);
+            dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
         }
         dialog.show();
         return dialog;
@@ -685,7 +852,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void promptPasswordThenRate() {
-        float density = getResources().getDisplayMetrics().density;
         LinearLayout container = createDialogContainer();
 
         container.addView(createDialogTitle("Zadejte heslo"));
@@ -693,40 +859,27 @@ public class MainActivity extends AppCompatActivity {
         EditText input = createDialogInput("Heslo", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD, 0);
         container.addView(input);
 
-        LinearLayout btnRow = new LinearLayout(this);
-        btnRow.setOrientation(LinearLayout.HORIZONTAL);
-        btnRow.setGravity(Gravity.CENTER);
-        btnRow.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-        ));
+        final Dialog[] dialogRef = new Dialog[1];
+        LinearLayout keyboard = createNumericKeyboard(
+                new EditText[]{input},
+                () -> {
+                    dialogRef[0].dismiss();
+                    if (input.getText().toString().equals(savedPassword)) {
+                        promptNumber("Nová sazba (Kč/hod)", hourlyRate, 0, 9999, val -> {
+                            hourlyRate = val; prefs.edit().putInt("hourly_rate", val).apply(); updateUI();
+                        });
+                    } else {
+                        Toast.makeText(this, "Nesprávné heslo!", Toast.LENGTH_SHORT).show();
+                    }
+                },
+                () -> dialogRef[0].dismiss()
+        );
+        container.addView(keyboard);
 
-        Button btnCancel = createDialogButton("Zrušit", Color.parseColor("#1C1C1C"));
-        LinearLayout.LayoutParams cancelParams = (LinearLayout.LayoutParams) btnCancel.getLayoutParams();
-        cancelParams.rightMargin = (int) (16 * density);
-        btnCancel.setLayoutParams(cancelParams);
-
-        Button btnOk = createDialogButton("OK", Color.parseColor("#2E7D32"));
-        btnRow.addView(btnCancel);
-        btnRow.addView(btnOk);
-        container.addView(btnRow);
-
-        Dialog dialog = showCustomDialog(container, true);
-        btnCancel.setOnClickListener(v -> dialog.dismiss());
-        btnOk.setOnClickListener(v -> {
-            dialog.dismiss();
-            if (input.getText().toString().equals(savedPassword)) {
-                promptNumber("Nová sazba (Kč/hod)", hourlyRate, 0, 9999, val -> {
-                    hourlyRate = val; prefs.edit().putInt("hourly_rate", val).apply(); updateUI();
-                });
-            } else {
-                Toast.makeText(this, "Nesprávné heslo!", Toast.LENGTH_SHORT).show();
-            }
-        });
+        dialogRef[0] = showCustomDialog(container, true);
     }
 
     private void promptChangePassword() {
-        float density = getResources().getDisplayMetrics().density;
         LinearLayout container = createDialogContainer();
 
         container.addView(createDialogTitle("Změna hesla (výchozí: 1234)"));
@@ -736,7 +889,6 @@ public class MainActivity extends AppCompatActivity {
         EditText newP1 = createDialogInput("Nové heslo", passInputType, 0);
         EditText newP2 = createDialogInput("Potvrzení nového hesla", passInputType, 0);
 
-        // Sjednocení šířky všech tří polí podle nejširšího zástupného textu ("Potvrzení nového hesla")
         int unifiedWidth = newP2.getLayoutParams().width;
         ((LinearLayout.LayoutParams) oldP.getLayoutParams()).width = unifiedWidth;
         ((LinearLayout.LayoutParams) newP1.getLayoutParams()).width = unifiedWidth;
@@ -745,50 +897,37 @@ public class MainActivity extends AppCompatActivity {
         container.addView(newP1);
         container.addView(newP2);
 
-        LinearLayout btnRow = new LinearLayout(this);
-        btnRow.setOrientation(LinearLayout.HORIZONTAL);
-        btnRow.setGravity(Gravity.CENTER);
-        btnRow.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-        ));
+        final Dialog[] dialogRef = new Dialog[1];
+        LinearLayout keyboard = createNumericKeyboard(
+                new EditText[]{oldP, newP1, newP2},
+                () -> {
+                    String oldPassStr = oldP.getText().toString();
+                    String newPass1Str = newP1.getText().toString();
+                    String newPass2Str = newP2.getText().toString();
 
-        Button btnCancel = createDialogButton("Zrušit", Color.parseColor("#1C1C1C"));
-        LinearLayout.LayoutParams cancelParams = (LinearLayout.LayoutParams) btnCancel.getLayoutParams();
-        cancelParams.rightMargin = (int) (16 * density);
-        btnCancel.setLayoutParams(cancelParams);
+                    if (!oldPassStr.equals(savedPassword)) {
+                        Toast.makeText(this, "Původní heslo nesouhlasí!", Toast.LENGTH_SHORT).show();
+                    } else if (newPass1Str.isEmpty()) {
+                        Toast.makeText(this, "Zadejte nové heslo!", Toast.LENGTH_SHORT).show();
+                    } else if (!newPass1Str.equals(newPass2Str)) {
+                        Toast.makeText(this, "Nová hesla se neshodují!", Toast.LENGTH_SHORT).show();
+                    } else {
+                        savedPassword = newPass1Str;
+                        prefs.edit().putString("app_password", savedPassword).apply();
+                        Toast.makeText(this, "Heslo změněno", Toast.LENGTH_SHORT).show();
+                        dialogRef[0].dismiss();
+                    }
+                },
+                () -> dialogRef[0].dismiss()
+        );
+        container.addView(keyboard);
 
-        Button btnSave = createDialogButton("Uložit", Color.parseColor("#2E7D32"));
-        btnRow.addView(btnCancel);
-        btnRow.addView(btnSave);
-        container.addView(btnRow);
-
-        Dialog dialog = showCustomDialog(container, true);
-        btnCancel.setOnClickListener(v -> dialog.dismiss());
-        btnSave.setOnClickListener(v -> {
-            String oldPassStr = oldP.getText().toString();
-            String newPass1Str = newP1.getText().toString();
-            String newPass2Str = newP2.getText().toString();
-
-            if (!oldPassStr.equals(savedPassword)) {
-                Toast.makeText(this, "Původní heslo nesouhlasí!", Toast.LENGTH_SHORT).show();
-            } else if (newPass1Str.isEmpty()) {
-                Toast.makeText(this, "Zadejte nové heslo!", Toast.LENGTH_SHORT).show();
-            } else if (!newPass1Str.equals(newPass2Str)) {
-                Toast.makeText(this, "Nová hesla se neshodují!", Toast.LENGTH_SHORT).show();
-            } else {
-                savedPassword = newPass1Str;
-                prefs.edit().putString("app_password", savedPassword).apply();
-                Toast.makeText(this, "Heslo změněno", Toast.LENGTH_SHORT).show();
-                dialog.dismiss();
-            }
-        });
+        dialogRef[0] = showCustomDialog(container, true);
     }
 
     private interface IntCallback { void onResult(int val); }
 
     private void promptNumber(String title, int current, int min, int max, IntCallback cb) {
-        float density = getResources().getDisplayMetrics().density;
         LinearLayout container = createDialogContainer();
 
         container.addView(createDialogTitle(title));
@@ -799,38 +938,26 @@ public class MainActivity extends AppCompatActivity {
         input.setSelection(input.getText().length());
         container.addView(input);
 
-        LinearLayout btnRow = new LinearLayout(this);
-        btnRow.setOrientation(LinearLayout.HORIZONTAL);
-        btnRow.setGravity(Gravity.CENTER);
-        btnRow.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-        ));
+        final Dialog[] dialogRef = new Dialog[1];
+        LinearLayout keyboard = createNumericKeyboard(
+                new EditText[]{input},
+                () -> {
+                    try {
+                        int val = Integer.parseInt(input.getText().toString());
+                        if (val >= min && val <= max) {
+                            dialogRef[0].dismiss();
+                            cb.onResult(val);
+                        } else {
+                            Toast.makeText(this, "Hodnota mimo rozsah!", Toast.LENGTH_SHORT).show();
+                        }
+                    } catch (NumberFormatException e) {
+                        Toast.makeText(this, "Neplatné číslo!", Toast.LENGTH_SHORT).show();
+                    }
+                },
+                () -> dialogRef[0].dismiss()
+        );
+        container.addView(keyboard);
 
-        Button btnCancel = createDialogButton("Zrušit", Color.parseColor("#1C1C1C"));
-        LinearLayout.LayoutParams cancelParams = (LinearLayout.LayoutParams) btnCancel.getLayoutParams();
-        cancelParams.rightMargin = (int) (16 * density);
-        btnCancel.setLayoutParams(cancelParams);
-
-        Button btnSave = createDialogButton("Uložit", Color.parseColor("#2E7D32"));
-        btnRow.addView(btnCancel);
-        btnRow.addView(btnSave);
-        container.addView(btnRow);
-
-        Dialog dialog = showCustomDialog(container, true);
-        btnCancel.setOnClickListener(v -> dialog.dismiss());
-        btnSave.setOnClickListener(v -> {
-            try {
-                int val = Integer.parseInt(input.getText().toString());
-                if (val >= min && val <= max) {
-                    dialog.dismiss();
-                    cb.onResult(val);
-                } else {
-                    Toast.makeText(this, "Hodnota mimo rozsah!", Toast.LENGTH_SHORT).show();
-                }
-            } catch (NumberFormatException e) {
-                Toast.makeText(this, "Neplatné číslo!", Toast.LENGTH_SHORT).show();
-            }
-        });
+        dialogRef[0] = showCustomDialog(container, true);
     }
 }
