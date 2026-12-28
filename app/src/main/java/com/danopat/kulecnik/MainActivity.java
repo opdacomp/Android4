@@ -273,7 +273,7 @@ public class MainActivity extends AppCompatActivity {
         container.setBackground(createBoxBackground(
                 Color.parseColor("#050C17"),
                 Color.parseColor(COLOR_BORDER_INACTIVE),
-                STROKE_WIDTH_PLAYER_DP,
+                1,
                 20
         ));
         return container;
@@ -294,7 +294,7 @@ public class MainActivity extends AppCompatActivity {
         btn.setBackground(createBoxBackground(
                 fillColor,
                 Color.parseColor(COLOR_BORDER_BUTTON),
-                STROKE_WIDTH_BUTTON_DP,
+                1,
                 CORNER_RADIUS_BAR_ITEM_DP
         ));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
@@ -318,7 +318,7 @@ public class MainActivity extends AppCompatActivity {
         input.setBackground(createBoxBackground(
                 Color.parseColor("#0A192F"),
                 Color.parseColor(COLOR_BORDER_INACTIVE),
-                STROKE_WIDTH_INNINGS_DP,
+                1,
                 CORNER_RADIUS_BAR_ITEM_DP
         ));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
