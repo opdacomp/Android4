@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -21,15 +22,21 @@ import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
-    // --- NASTAVENÍ VZHLEDU RÁMEČKŮ ---
+    // --- NASTAVENÍ VZHLEDU RÁMEČKŮ A PÍSMA ---
     private static final String COLOR_BORDER_ACTIVE = "#00FF00";   // Zelený rámeček aktivního hráče
     private static final String COLOR_BORDER_INACTIVE = "#FFFFFF"; // Bílý rámeček neaktivního hráče
     private static final String COLOR_BORDER_INNINGS = "#FFCA28";  // Žlutý rámeček náběhů
+    private static final String COLOR_BORDER_BUTTON = "#FFFFFF";   // Rámeček kolem kulatých tlačítek
 
-    private static final int STROKE_WIDTH_ACTIVE_DP = 4;   // Tloušťka rámečku aktivního hráče
-    private static final int STROKE_WIDTH_INACTIVE_DP = 2; // Tloušťka rámečku neaktivního hráče
-    private static final int STROKE_WIDTH_INNINGS_DP = 2;  // Tloušťka rámečku náběhů
-    private static final int CORNER_RADIUS_DP = 16;        // Zaoblení rohů rámečků
+    private static final int STROKE_WIDTH_PLAYER_DP = 3;   // Oba hráči 3 dp
+    private static final int STROKE_WIDTH_INNINGS_DP = 2;  // Náběhy 2 dp
+    private static final int STROKE_WIDTH_BUTTON_DP = 2;   // Tlačítka 2 dp
+
+    private static final int CORNER_RADIUS_PLAYER_DP = 16; // Zaoblení rohů hráčů
+    private static final int CORNER_RADIUS_INNINGS_DP = 8; // Menší rohy u náběhů
+    private static final int CORNER_RADIUS_BUTTON_DP = 30; // Kulatá tlačítka (polovina výšky ~55-60dp)
+
+    private static final float LABEL_TEXT_SIZE_DP = 24f;   // Velikost písma popisků (Hráč 1, Hráč 2, Náběhy)
 
     private int score1 = 0, score2 = 0, innings = 1, activePlayer = 1;
     private boolean isMinusMode = false, isGameOver = false;
@@ -39,9 +46,9 @@ public class MainActivity extends AppCompatActivity {
     private String savedPassword;
     private SharedPreferences prefs;
 
-    private TextView tvPlayer1Label, tvPlayer2Label, tvScore1, tvScore2, tvInnings;
+    private TextView tvPlayer1Label, tvPlayer2Label, tvInningsLabel, tvScore1, tvScore2, tvInnings;
     private TextView tvTime, tvRate, tvPrice;
-    private Button btnAdd1, btnAdd2, btnAdd10, btnAdd20, btnMinus, btnSwitchPlayer;
+    private Button btnAdd1, btnAdd2, btnAdd10, btnAdd20, btnMinus, btnSwitchPlayer, btnReset;
 
     private final Handler timerHandler = new Handler(Looper.getMainLooper());
     private final Runnable timerRunnable = new Runnable() {
@@ -82,6 +89,7 @@ public class MainActivity extends AppCompatActivity {
     private void initViews() {
         tvPlayer1Label = findViewById(R.id.tvPlayer1Label);
         tvPlayer2Label = findViewById(R.id.tvPlayer2Label);
+        tvInningsLabel = findViewById(R.id.tvInningsLabel);
         tvScore1 = findViewById(R.id.tvScore1);
         tvScore2 = findViewById(R.id.tvScore2);
         tvInnings = findViewById(R.id.tvInnings);
@@ -95,6 +103,14 @@ public class MainActivity extends AppCompatActivity {
         btnAdd10 = findViewById(R.id.btnAdd10);
         btnAdd20 = findViewById(R.id.btnAdd20);
         btnMinus = findViewById(R.id.btnMinus);
+        btnReset = findViewById(R.id.btnReset);
+
+        // Stejná velikost písma 24 dp pro Hráč 1, Hráč 2 i Náběhy
+        tvPlayer1Label.setTextSize(TypedValue.COMPLEX_UNIT_DIP, LABEL_TEXT_SIZE_DP);
+        tvPlayer2Label.setTextSize(TypedValue.COMPLEX_UNIT_DIP, LABEL_TEXT_SIZE_DP);
+        if (tvInningsLabel != null) {
+            tvInningsLabel.setTextSize(TypedValue.COMPLEX_UNIT_DIP, LABEL_TEXT_SIZE_DP);
+        }
 
         btnSwitchPlayer.setOnClickListener(v -> {
             boolean limitReached = (innings >= maxInnings) || (score1 >= maxScore) || (score2 >= maxScore);
@@ -117,7 +133,7 @@ public class MainActivity extends AppCompatActivity {
             updateUI();
         });
 
-        findViewById(R.id.btnReset).setOnClickListener(v -> confirmReset());
+        btnReset.setOnClickListener(v -> confirmReset());
         findViewById(R.id.btnGameOver).setOnClickListener(v -> confirmGameOver());
         findViewById(R.id.btnSettings).setOnClickListener(v -> showSettingsMenu());
     }
@@ -142,53 +158,63 @@ public class MainActivity extends AppCompatActivity {
         boolean limitReached = (innings >= maxInnings) || (score1 >= maxScore) || (score2 >= maxScore);
         int bgColor = limitReached ? Color.parseColor("#B71C1C") : Color.parseColor("#050C17");
 
-        // Rámečky kolem skóre a náběhů
+        // Rámečky kolem skóre (oba 3 dp) a náběhů (2 dp, menší rohy)
         int stroke1 = Color.parseColor(activePlayer == 1 ? COLOR_BORDER_ACTIVE : COLOR_BORDER_INACTIVE);
         int stroke2 = Color.parseColor(activePlayer == 2 ? COLOR_BORDER_ACTIVE : COLOR_BORDER_INACTIVE);
-        int width1 = (activePlayer == 1) ? STROKE_WIDTH_ACTIVE_DP : STROKE_WIDTH_INACTIVE_DP;
-        int width2 = (activePlayer == 2) ? STROKE_WIDTH_ACTIVE_DP : STROKE_WIDTH_INACTIVE_DP;
 
-        tvScore1.setBackground(createBoxBackground(bgColor, stroke1, width1));
-        tvScore2.setBackground(createBoxBackground(bgColor, stroke2, width2));
-        tvInnings.setBackground(createBoxBackground(Color.parseColor("#050C17"), Color.parseColor(COLOR_BORDER_INNINGS), STROKE_WIDTH_INNINGS_DP));
+        tvScore1.setBackground(createBoxBackground(bgColor, stroke1, STROKE_WIDTH_PLAYER_DP, CORNER_RADIUS_PLAYER_DP));
+        tvScore2.setBackground(createBoxBackground(bgColor, stroke2, STROKE_WIDTH_PLAYER_DP, CORNER_RADIUS_PLAYER_DP));
+        tvInnings.setBackground(createBoxBackground(Color.parseColor("#050C17"), Color.parseColor(COLOR_BORDER_INNINGS), STROKE_WIDTH_INNINGS_DP, CORNER_RADIUS_INNINGS_DP));
 
-        // Zvýraznění textu aktivního hráče
+        // Zvýraznění barvy a tučnosti aktivního hráče (velikost zůstává 24 dp)
         if (activePlayer == 1) {
             tvPlayer1Label.setTextColor(Color.parseColor("#FFD54F"));
-            tvPlayer1Label.setTextSize(24);
             tvPlayer1Label.setTypeface(null, Typeface.BOLD);
 
             tvPlayer2Label.setTextColor(Color.parseColor("#90A4AE"));
-            tvPlayer2Label.setTextSize(18);
             tvPlayer2Label.setTypeface(null, Typeface.NORMAL);
         } else {
             tvPlayer1Label.setTextColor(Color.parseColor("#90A4AE"));
-            tvPlayer1Label.setTextSize(18);
             tvPlayer1Label.setTypeface(null, Typeface.NORMAL);
 
             tvPlayer2Label.setTextColor(Color.parseColor("#FFD54F"));
-            tvPlayer2Label.setTextSize(24);
             tvPlayer2Label.setTypeface(null, Typeface.BOLD);
         }
 
+        // Kulatá tlačítka s rámečkem 2 dp
         int btnColor = isMinusMode ? Color.parseColor("#D32F2F") : Color.parseColor("#2E7D32");
+        int btnStroke = Color.parseColor(COLOR_BORDER_BUTTON);
         String prefix = isMinusMode ? "-" : "";
-        btnAdd1.setBackgroundColor(btnColor); btnAdd1.setText(prefix + "1");
-        btnAdd2.setBackgroundColor(btnColor); btnAdd2.setText(prefix + "2");
-        btnAdd10.setBackgroundColor(btnColor); btnAdd10.setText(prefix + "10");
-        btnAdd20.setBackgroundColor(btnColor); btnAdd20.setText(prefix + "20");
-        btnMinus.setBackgroundColor(isMinusMode ? Color.parseColor("#FFA000") : Color.parseColor("#6A1B9A"));
+
+        btnSwitchPlayer.setBackground(createBoxBackground(Color.parseColor("#1565C0"), btnStroke, STROKE_WIDTH_BUTTON_DP, CORNER_RADIUS_BUTTON_DP));
+
+        btnAdd1.setBackground(createBoxBackground(btnColor, btnStroke, STROKE_WIDTH_BUTTON_DP, CORNER_RADIUS_BUTTON_DP));
+        btnAdd1.setText(prefix + "1");
+
+        btnAdd2.setBackground(createBoxBackground(btnColor, btnStroke, STROKE_WIDTH_BUTTON_DP, CORNER_RADIUS_BUTTON_DP));
+        btnAdd2.setText(prefix + "2");
+
+        btnAdd10.setBackground(createBoxBackground(btnColor, btnStroke, STROKE_WIDTH_BUTTON_DP, CORNER_RADIUS_BUTTON_DP));
+        btnAdd10.setText(prefix + "10");
+
+        btnAdd20.setBackground(createBoxBackground(btnColor, btnStroke, STROKE_WIDTH_BUTTON_DP, CORNER_RADIUS_BUTTON_DP));
+        btnAdd20.setText(prefix + "20");
+
+        int minusColor = isMinusMode ? Color.parseColor("#FFA000") : Color.parseColor("#6A1B9A");
+        btnMinus.setBackground(createBoxBackground(minusColor, btnStroke, STROKE_WIDTH_BUTTON_DP, CORNER_RADIUS_BUTTON_DP));
+
+        btnReset.setBackground(createBoxBackground(Color.parseColor("#1C1C1C"), btnStroke, STROKE_WIDTH_BUTTON_DP, CORNER_RADIUS_BUTTON_DP));
 
         updateTimeAndPrice();
     }
 
-    private GradientDrawable createBoxBackground(int fillColor, int strokeColor, int strokeWidthDp) {
+    private GradientDrawable createBoxBackground(int fillColor, int strokeColor, int strokeWidthDp, int cornerRadiusDp) {
         GradientDrawable drawable = new GradientDrawable();
         drawable.setShape(GradientDrawable.RECTANGLE);
         drawable.setColor(fillColor);
         float density = getResources().getDisplayMetrics().density;
         drawable.setStroke((int) (strokeWidthDp * density), strokeColor);
-        drawable.setCornerRadius(CORNER_RADIUS_DP * density);
+        drawable.setCornerRadius(cornerRadiusDp * density);
         return drawable;
     }
 
