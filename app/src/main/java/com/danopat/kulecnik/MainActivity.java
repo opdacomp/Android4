@@ -23,9 +23,9 @@ import java.util.Locale;
 public class MainActivity extends AppCompatActivity {
 
     // --- NASTAVENÍ VZHLEDU RÁMEČKŮ A PÍSMA ---
-    private static final String COLOR_BORDER_ACTIVE = "#00FF00";   // Zelený rámeček aktivního hráče
-    private static final String COLOR_BORDER_INACTIVE = "#FFFFFF"; // Bílý rámeček neaktivního hráče
-    private static final String COLOR_BORDER_INNINGS = "#FFCA28";  // Žlutý rámeček náběhů
+    private static final String COLOR_BORDER_ACTIVE = "#FFCA28";   // Žlutý rámeček aktivního hráče
+    private static final String COLOR_BORDER_INACTIVE = "#2196F3"; // Modrý rámeček neaktivního hráče
+    private static final String COLOR_BORDER_INNINGS = "#2196F3";  // Modrý rámeček náběhů
     private static final String COLOR_BORDER_BUTTON = "#FFFFFF";   // Rámeček kolem kulatých tlačítek
 
     private static final int STROKE_WIDTH_PLAYER_DP = 3;   // Oba hráči 3 dp
@@ -34,7 +34,6 @@ public class MainActivity extends AppCompatActivity {
 
     private static final int CORNER_RADIUS_PLAYER_DP = 16; // Zaoblení rohů hráčů
     private static final int CORNER_RADIUS_INNINGS_DP = 8; // Menší rohy u náběhů
-    private static final int CORNER_RADIUS_BUTTON_DP = 30; // Kulatá tlačítka (polovina výšky ~55-60dp)
 
     private static final float LABEL_TEXT_SIZE_DP = 24f;   // Velikost písma popisků (Hráč 1, Hráč 2, Náběhy)
 
@@ -158,7 +157,7 @@ public class MainActivity extends AppCompatActivity {
         boolean limitReached = (innings >= maxInnings) || (score1 >= maxScore) || (score2 >= maxScore);
         int bgColor = limitReached ? Color.parseColor("#B71C1C") : Color.parseColor("#050C17");
 
-        // Rámečky kolem skóre (oba 3 dp) a náběhů (2 dp, menší rohy)
+        // Rámečky kolem skóre (aktivní žlutý, neaktivní modrý, oba 3 dp) a náběhů (modrý, 2 dp, menší rohy)
         int stroke1 = Color.parseColor(activePlayer == 1 ? COLOR_BORDER_ACTIVE : COLOR_BORDER_INACTIVE);
         int stroke2 = Color.parseColor(activePlayer == 2 ? COLOR_BORDER_ACTIVE : COLOR_BORDER_INACTIVE);
 
@@ -181,29 +180,29 @@ public class MainActivity extends AppCompatActivity {
             tvPlayer2Label.setTypeface(null, Typeface.BOLD);
         }
 
-        // Kulatá tlačítka s rámečkem 2 dp
+        // Kulatá tlačítka (kruhový tvar OVAL při stejné šířce a výšce v XML) s rámečkem 2 dp
         int btnColor = isMinusMode ? Color.parseColor("#D32F2F") : Color.parseColor("#2E7D32");
         int btnStroke = Color.parseColor(COLOR_BORDER_BUTTON);
         String prefix = isMinusMode ? "-" : "";
 
-        btnSwitchPlayer.setBackground(createBoxBackground(Color.parseColor("#1565C0"), btnStroke, STROKE_WIDTH_BUTTON_DP, CORNER_RADIUS_BUTTON_DP));
+        btnSwitchPlayer.setBackground(createCircleBackground(Color.parseColor("#1565C0"), btnStroke, STROKE_WIDTH_BUTTON_DP));
 
-        btnAdd1.setBackground(createBoxBackground(btnColor, btnStroke, STROKE_WIDTH_BUTTON_DP, CORNER_RADIUS_BUTTON_DP));
+        btnAdd1.setBackground(createCircleBackground(btnColor, btnStroke, STROKE_WIDTH_BUTTON_DP));
         btnAdd1.setText(prefix + "1");
 
-        btnAdd2.setBackground(createBoxBackground(btnColor, btnStroke, STROKE_WIDTH_BUTTON_DP, CORNER_RADIUS_BUTTON_DP));
+        btnAdd2.setBackground(createCircleBackground(btnColor, btnStroke, STROKE_WIDTH_BUTTON_DP));
         btnAdd2.setText(prefix + "2");
 
-        btnAdd10.setBackground(createBoxBackground(btnColor, btnStroke, STROKE_WIDTH_BUTTON_DP, CORNER_RADIUS_BUTTON_DP));
+        btnAdd10.setBackground(createCircleBackground(btnColor, btnStroke, STROKE_WIDTH_BUTTON_DP));
         btnAdd10.setText(prefix + "10");
 
-        btnAdd20.setBackground(createBoxBackground(btnColor, btnStroke, STROKE_WIDTH_BUTTON_DP, CORNER_RADIUS_BUTTON_DP));
+        btnAdd20.setBackground(createCircleBackground(btnColor, btnStroke, STROKE_WIDTH_BUTTON_DP));
         btnAdd20.setText(prefix + "20");
 
         int minusColor = isMinusMode ? Color.parseColor("#FFA000") : Color.parseColor("#6A1B9A");
-        btnMinus.setBackground(createBoxBackground(minusColor, btnStroke, STROKE_WIDTH_BUTTON_DP, CORNER_RADIUS_BUTTON_DP));
+        btnMinus.setBackground(createCircleBackground(minusColor, btnStroke, STROKE_WIDTH_BUTTON_DP));
 
-        btnReset.setBackground(createBoxBackground(Color.parseColor("#1C1C1C"), btnStroke, STROKE_WIDTH_BUTTON_DP, CORNER_RADIUS_BUTTON_DP));
+        btnReset.setBackground(createCircleBackground(Color.parseColor("#1C1C1C"), btnStroke, STROKE_WIDTH_BUTTON_DP));
 
         updateTimeAndPrice();
     }
@@ -215,6 +214,15 @@ public class MainActivity extends AppCompatActivity {
         float density = getResources().getDisplayMetrics().density;
         drawable.setStroke((int) (strokeWidthDp * density), strokeColor);
         drawable.setCornerRadius(cornerRadiusDp * density);
+        return drawable;
+    }
+
+    private GradientDrawable createCircleBackground(int fillColor, int strokeColor, int strokeWidthDp) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setShape(GradientDrawable.OVAL);
+        drawable.setColor(fillColor);
+        float density = getResources().getDisplayMetrics().density;
+        drawable.setStroke((int) (strokeWidthDp * density), strokeColor);
         return drawable;
     }
 
