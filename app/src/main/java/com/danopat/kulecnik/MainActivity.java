@@ -25,15 +25,16 @@ public class MainActivity extends AppCompatActivity {
     // --- NASTAVENÍ VZHLEDU RÁMEČKŮ A PÍSMA ---
     private static final String COLOR_BORDER_ACTIVE = "#FFCA28";   // Žlutý rámeček aktivního hráče
     private static final String COLOR_BORDER_INACTIVE = "#2196F3"; // Modrý rámeček neaktivního hráče
-    private static final String COLOR_BORDER_INNINGS = "#2196F3";  // Modrý rámeček náběhů
-    private static final String COLOR_BORDER_BUTTON = "#FFFFFF";   // Rámeček kolem kulatých tlačítek
+    private static final String COLOR_BORDER_INNINGS = "#2196F3";  // Modrý rámeček náběhů a spodní lišty
+    private static final String COLOR_BORDER_BUTTON = "#FFFFFF";   // Bílý rámeček kolem tlačítek
 
     private static final int STROKE_WIDTH_PLAYER_DP = 3;   // Oba hráči 3 dp
-    private static final int STROKE_WIDTH_INNINGS_DP = 2;  // Náběhy 2 dp
+    private static final int STROKE_WIDTH_INNINGS_DP = 2;  // Náběhy, čas, sazba a cena 2 dp
     private static final int STROKE_WIDTH_BUTTON_DP = 2;   // Tlačítka 2 dp
 
     private static final int CORNER_RADIUS_PLAYER_DP = 16; // Zaoblení rohů hráčů
-    private static final int CORNER_RADIUS_INNINGS_DP = 8; // Menší rohy u náběhů
+    private static final int CORNER_RADIUS_INNINGS_DP = 8; // Menší rohy u náběhů, času, sazby a ceny
+    private static final int CORNER_RADIUS_ACTION_BTN_DP = 16; // Zaoblené rohy pro Nastavení a Konec hry
 
     private static final float LABEL_TEXT_SIZE_DP = 24f;   // Velikost písma popisků (Hráč 1, Hráč 2, Náběhy)
 
@@ -48,6 +49,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvPlayer1Label, tvPlayer2Label, tvInningsLabel, tvScore1, tvScore2, tvInnings;
     private TextView tvTime, tvRate, tvPrice;
     private Button btnAdd1, btnAdd2, btnAdd10, btnAdd20, btnMinus, btnSwitchPlayer, btnReset;
+    private Button btnSettings, btnGameOver;
 
     private final Handler timerHandler = new Handler(Looper.getMainLooper());
     private final Runnable timerRunnable = new Runnable() {
@@ -103,6 +105,8 @@ public class MainActivity extends AppCompatActivity {
         btnAdd20 = findViewById(R.id.btnAdd20);
         btnMinus = findViewById(R.id.btnMinus);
         btnReset = findViewById(R.id.btnReset);
+        btnSettings = findViewById(R.id.btnSettings);
+        btnGameOver = findViewById(R.id.btnGameOver);
 
         // Stejná velikost písma 24 dp pro Hráč 1, Hráč 2 i Náběhy
         tvPlayer1Label.setTextSize(TypedValue.COMPLEX_UNIT_DIP, LABEL_TEXT_SIZE_DP);
@@ -133,8 +137,8 @@ public class MainActivity extends AppCompatActivity {
         });
 
         btnReset.setOnClickListener(v -> confirmReset());
-        findViewById(R.id.btnGameOver).setOnClickListener(v -> confirmGameOver());
-        findViewById(R.id.btnSettings).setOnClickListener(v -> showSettingsMenu());
+        btnGameOver.setOnClickListener(v -> confirmGameOver());
+        btnSettings.setOnClickListener(v -> showSettingsMenu());
     }
 
     private void addPoints(int value) {
@@ -156,6 +160,8 @@ public class MainActivity extends AppCompatActivity {
 
         boolean limitReached = (innings >= maxInnings) || (score1 >= maxScore) || (score2 >= maxScore);
         int bgColor = limitReached ? Color.parseColor("#B71C1C") : Color.parseColor("#050C17");
+        int boxFill = Color.parseColor("#050C17");
+        int blueStroke = Color.parseColor(COLOR_BORDER_INNINGS);
 
         // Rámečky kolem skóre (aktivní žlutý, neaktivní modrý, oba 3 dp) a náběhů (modrý, 2 dp, menší rohy)
         int stroke1 = Color.parseColor(activePlayer == 1 ? COLOR_BORDER_ACTIVE : COLOR_BORDER_INACTIVE);
@@ -163,7 +169,12 @@ public class MainActivity extends AppCompatActivity {
 
         tvScore1.setBackground(createBoxBackground(bgColor, stroke1, STROKE_WIDTH_PLAYER_DP, CORNER_RADIUS_PLAYER_DP));
         tvScore2.setBackground(createBoxBackground(bgColor, stroke2, STROKE_WIDTH_PLAYER_DP, CORNER_RADIUS_PLAYER_DP));
-        tvInnings.setBackground(createBoxBackground(Color.parseColor("#050C17"), Color.parseColor(COLOR_BORDER_INNINGS), STROKE_WIDTH_INNINGS_DP, CORNER_RADIUS_INNINGS_DP));
+        tvInnings.setBackground(createBoxBackground(boxFill, blueStroke, STROKE_WIDTH_INNINGS_DP, CORNER_RADIUS_INNINGS_DP));
+
+        // Modré rámečky kolem počítadel Čas, Sazba a Cena (stejné jako u náběhů: 2 dp, rohy 8 dp)
+        tvTime.setBackground(createBoxBackground(boxFill, blueStroke, STROKE_WIDTH_INNINGS_DP, CORNER_RADIUS_INNINGS_DP));
+        tvRate.setBackground(createBoxBackground(boxFill, blueStroke, STROKE_WIDTH_INNINGS_DP, CORNER_RADIUS_INNINGS_DP));
+        tvPrice.setBackground(createBoxBackground(boxFill, blueStroke, STROKE_WIDTH_INNINGS_DP, CORNER_RADIUS_INNINGS_DP));
 
         // Zvýraznění barvy a tučnosti aktivního hráče (velikost zůstává 24 dp)
         if (activePlayer == 1) {
@@ -180,7 +191,7 @@ public class MainActivity extends AppCompatActivity {
             tvPlayer2Label.setTypeface(null, Typeface.BOLD);
         }
 
-        // Kulatá tlačítka (kruhový tvar OVAL při stejné šířce a výšce v XML) s rámečkem 2 dp
+        // Kulatá tlačítka s rámečkem 2 dp
         int btnColor = isMinusMode ? Color.parseColor("#D32F2F") : Color.parseColor("#2E7D32");
         int btnStroke = Color.parseColor(COLOR_BORDER_BUTTON);
         String prefix = isMinusMode ? "-" : "";
@@ -203,6 +214,10 @@ public class MainActivity extends AppCompatActivity {
         btnMinus.setBackground(createCircleBackground(minusColor, btnStroke, STROKE_WIDTH_BUTTON_DP));
 
         btnReset.setBackground(createCircleBackground(Color.parseColor("#1C1C1C"), btnStroke, STROKE_WIDTH_BUTTON_DP));
+
+        // Tlačítka Nastavení a Konec hry s kulatými rohy a rámečkem 2 dp
+        btnSettings.setBackground(createBoxBackground(Color.parseColor("#1565C0"), btnStroke, STROKE_WIDTH_BUTTON_DP, CORNER_RADIUS_ACTION_BTN_DP));
+        btnGameOver.setBackground(createBoxBackground(Color.parseColor("#1565C0"), btnStroke, STROKE_WIDTH_BUTTON_DP, CORNER_RADIUS_ACTION_BTN_DP));
 
         updateTimeAndPrice();
     }
