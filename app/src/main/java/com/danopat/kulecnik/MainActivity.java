@@ -25,16 +25,18 @@ public class MainActivity extends AppCompatActivity {
     // --- NASTAVENÍ VZHLEDU RÁMEČKŮ A PÍSMA ---
     private static final String COLOR_BORDER_ACTIVE = "#FFCA28";   // Žlutý rámeček aktivního hráče
     private static final String COLOR_BORDER_INACTIVE = "#2196F3"; // Modrý rámeček neaktivního hráče
-    private static final String COLOR_BORDER_INNINGS = "#2196F3";  // Modrý rámeček náběhů a spodní lišty
-    private static final String COLOR_BORDER_BUTTON = "#FFFFFF";   // Bílý rámeček kolem tlačítek
+    private static final String COLOR_BORDER_INNINGS = "#2196F3";  // Modrý rámeček náběhů
+    private static final String COLOR_BORDER_BUTTON = "#FFFFFF";   // Bílý rámeček kolem kulatých tlačítek
+    private static final String COLOR_BORDER_BAR_ITEM = "#2196F3"; // Stejná modrá barva rámečku pro Menu, Konec hry, Čas, Sazba, Cena
 
     private static final int STROKE_WIDTH_PLAYER_DP = 3;   // Oba hráči 3 dp
-    private static final int STROKE_WIDTH_INNINGS_DP = 2;  // Náběhy, čas, sazba a cena 2 dp
-    private static final int STROKE_WIDTH_BUTTON_DP = 2;   // Tlačítka 2 dp
+    private static final int STROKE_WIDTH_INNINGS_DP = 2;  // Náběhy 2 dp
+    private static final int STROKE_WIDTH_BUTTON_DP = 2;   // Kulatá tlačítka 2 dp
+    private static final int STROKE_WIDTH_BAR_ITEM_DP = 1; // Menu, Konec hry, Čas, Sazba, Cena 1 dp
 
-    private static final int CORNER_RADIUS_PLAYER_DP = 16; // Zaoblení rohů hráčů
-    private static final int CORNER_RADIUS_INNINGS_DP = 8; // Menší rohy u náběhů, času, sazby a ceny
-    private static final int CORNER_RADIUS_ACTION_BTN_DP = 16; // Zaoblené rohy pro Nastavení a Konec hry
+    private static final int CORNER_RADIUS_PLAYER_DP = 16;   // Zaoblení rohů hráčů
+    private static final int CORNER_RADIUS_INNINGS_DP = 8;   // Menší rohy u náběhů
+    private static final int CORNER_RADIUS_BAR_ITEM_DP = 10; // Stejné rohy pro Menu, Konec hry, Čas, Sazba, Cena
 
     private static final float LABEL_TEXT_SIZE_DP = 24f;   // Velikost písma popisků (Hráč 1, Hráč 2, Náběhy)
 
@@ -161,7 +163,7 @@ public class MainActivity extends AppCompatActivity {
         boolean limitReached = (innings >= maxInnings) || (score1 >= maxScore) || (score2 >= maxScore);
         int bgColor = limitReached ? Color.parseColor("#B71C1C") : Color.parseColor("#050C17");
         int boxFill = Color.parseColor("#050C17");
-        int blueStroke = Color.parseColor(COLOR_BORDER_INNINGS);
+        int inningsStroke = Color.parseColor(COLOR_BORDER_INNINGS);
 
         // Rámečky kolem skóre (aktivní žlutý, neaktivní modrý, oba 3 dp) a náběhů (modrý, 2 dp, menší rohy)
         int stroke1 = Color.parseColor(activePlayer == 1 ? COLOR_BORDER_ACTIVE : COLOR_BORDER_INACTIVE);
@@ -169,12 +171,17 @@ public class MainActivity extends AppCompatActivity {
 
         tvScore1.setBackground(createBoxBackground(bgColor, stroke1, STROKE_WIDTH_PLAYER_DP, CORNER_RADIUS_PLAYER_DP));
         tvScore2.setBackground(createBoxBackground(bgColor, stroke2, STROKE_WIDTH_PLAYER_DP, CORNER_RADIUS_PLAYER_DP));
-        tvInnings.setBackground(createBoxBackground(boxFill, blueStroke, STROKE_WIDTH_INNINGS_DP, CORNER_RADIUS_INNINGS_DP));
+        tvInnings.setBackground(createBoxBackground(boxFill, inningsStroke, STROKE_WIDTH_INNINGS_DP, CORNER_RADIUS_INNINGS_DP));
 
-        // Modré rámečky kolem počítadel Čas, Sazba a Cena (stejné jako u náběhů: 2 dp, rohy 8 dp)
-        tvTime.setBackground(createBoxBackground(boxFill, blueStroke, STROKE_WIDTH_INNINGS_DP, CORNER_RADIUS_INNINGS_DP));
-        tvRate.setBackground(createBoxBackground(boxFill, blueStroke, STROKE_WIDTH_INNINGS_DP, CORNER_RADIUS_INNINGS_DP));
-        tvPrice.setBackground(createBoxBackground(boxFill, blueStroke, STROKE_WIDTH_INNINGS_DP, CORNER_RADIUS_INNINGS_DP));
+        // Jednotné rámečky (tloušťka 1 dp, stejné rohy 10 dp) pro Menu, Konec hry, Čas, Sazba a Cena
+        int barStroke = Color.parseColor(COLOR_BORDER_BAR_ITEM);
+        int actionBtnFill = Color.parseColor("#1565C0");
+
+        btnSettings.setBackground(createBoxBackground(actionBtnFill, barStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
+        btnGameOver.setBackground(createBoxBackground(actionBtnFill, barStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
+        tvTime.setBackground(createBoxBackground(boxFill, barStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
+        tvRate.setBackground(createBoxBackground(boxFill, barStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
+        tvPrice.setBackground(createBoxBackground(boxFill, barStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
 
         // Zvýraznění barvy a tučnosti aktivního hráče (velikost zůstává 24 dp)
         if (activePlayer == 1) {
@@ -214,10 +221,6 @@ public class MainActivity extends AppCompatActivity {
         btnMinus.setBackground(createCircleBackground(minusColor, btnStroke, STROKE_WIDTH_BUTTON_DP));
 
         btnReset.setBackground(createCircleBackground(Color.parseColor("#1C1C1C"), btnStroke, STROKE_WIDTH_BUTTON_DP));
-
-        // Tlačítka Nastavení a Konec hry s kulatými rohy a rámečkem 2 dp
-        btnSettings.setBackground(createBoxBackground(Color.parseColor("#1565C0"), btnStroke, STROKE_WIDTH_BUTTON_DP, CORNER_RADIUS_ACTION_BTN_DP));
-        btnGameOver.setBackground(createBoxBackground(Color.parseColor("#1565C0"), btnStroke, STROKE_WIDTH_BUTTON_DP, CORNER_RADIUS_ACTION_BTN_DP));
 
         updateTimeAndPrice();
     }
@@ -296,7 +299,7 @@ public class MainActivity extends AppCompatActivity {
     private void showSettingsMenu() {
         String[] items = {"Nastavení sazby", "Maximum náběhů", "Maximální skóre", "Změna hesla", "Ukončit aplikaci"};
         new AlertDialog.Builder(this)
-                .setTitle("Nastavení")
+                .setTitle("Menu")
                 .setItems(items, (dialog, which) -> {
                     switch (which) {
                         case 0: promptPasswordThenRate(); break;
