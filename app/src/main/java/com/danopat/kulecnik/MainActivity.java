@@ -383,9 +383,9 @@ public class MainActivity extends AppCompatActivity {
     // Sdílená vestavěná číselná klávesnice pro všechna vstupní pole
     private LinearLayout createNumericKeyboard(EditText[] inputs, Runnable onEnter, Runnable onCancel) {
         float density = getResources().getDisplayMetrics().density;
-        int keyHeight = (int) (20 * density);
-        int keyMargin = (int) (3 * density);
-        int kbPadding = (int) (8 * density);
+        int keyHeight = (int) (40 * density);
+        int keyMargin = (int) (5 * density);
+        int kbPadding = (int) (10 * density);
 
         final EditText[] activeInput = new EditText[]{inputs[0]};
 
@@ -427,7 +427,7 @@ public class MainActivity extends AppCompatActivity {
                 Color.parseColor("#0A192F"),
                 Color.parseColor(COLOR_BORDER_INACTIVE),
                 1,
-                12
+                14
         ));
         LinearLayout.LayoutParams kbParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -440,7 +440,7 @@ public class MainActivity extends AppCompatActivity {
         String[][] rows = {
                 {"1", "2", "3", "4", "5"},
                 {"6", "7", "8", "9", "0"},
-                {"Enter", "Backspace", "Zrušit"}
+                {"Enter", "⌫", "Zrušit"}
         };
 
         for (int r = 0; r < rows.length; r++) {
@@ -452,7 +452,7 @@ public class MainActivity extends AppCompatActivity {
                     ViewGroup.LayoutParams.WRAP_CONTENT
             );
             if (r < rows.length - 1) {
-                rowParams.bottomMargin = (int) (4 * density);
+                rowParams.bottomMargin = (int) (6 * density);
             }
             rowLayout.setLayoutParams(rowParams);
 
@@ -465,19 +465,19 @@ public class MainActivity extends AppCompatActivity {
                 keyBtn.setAllCaps(false);
                 keyBtn.setSingleLine(true);
                 keyBtn.setTypeface(null, Typeface.BOLD);
-                keyBtn.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12);
+                keyBtn.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 28);
                 keyBtn.setIncludeFontPadding(false);
                 keyBtn.setGravity(Gravity.CENTER);
                 keyBtn.setMinWidth(0);
                 keyBtn.setMinimumWidth(0);
                 keyBtn.setMinHeight(0);
                 keyBtn.setMinimumHeight(0);
-                keyBtn.setPadding((int) (8 * density), 0, (int) (8 * density), 0);
+                keyBtn.setPadding((int) (10 * density), 0, (int) (10 * density), 0);
 
                 int fillColor = Color.parseColor("#1565C0");
                 if ("Enter".equals(label)) {
                     fillColor = Color.parseColor("#2E7D32");
-                } else if ("Backspace".equals(label)) {
+                } else if ("⌫".equals(label)) {
                     fillColor = Color.parseColor("#6A1B9A");
                 } else if ("Zrušit".equals(label)) {
                     fillColor = Color.parseColor("#B71C1C");
@@ -487,12 +487,12 @@ public class MainActivity extends AppCompatActivity {
                         fillColor,
                         Color.parseColor(COLOR_BORDER_BUTTON),
                         1,
-                        6
+                        8
                 ));
 
                 LinearLayout.LayoutParams btnParams;
                 if (r < 2) {
-                    int numWidth = (int) (40 * density);
+                    int numWidth = (int) (64 * density);
                     btnParams = new LinearLayout.LayoutParams(numWidth, keyHeight);
                 } else {
                     btnParams = new LinearLayout.LayoutParams(0, keyHeight, 1f);
@@ -506,7 +506,6 @@ public class MainActivity extends AppCompatActivity {
                 keyBtn.setOnClickListener(v -> {
                     EditText target = activeInput[0];
                     if ("Enter".equals(label)) {
-                        // Pokud je v okně více polí a nejsme na posledním, přejdeme na další pole; jinak potvrdíme
                         int currentIdx = -1;
                         for (int idx = 0; idx < inputs.length; idx++) {
                             if (inputs[idx] == target) {
@@ -521,7 +520,7 @@ public class MainActivity extends AppCompatActivity {
                         } else if (onEnter != null) {
                             onEnter.run();
                         }
-                    } else if ("Backspace".equals(label)) {
+                    } else if ("⌫".equals(label)) {
                         Editable text = target.getText();
                         int len = text.length();
                         if (len > 0) {
