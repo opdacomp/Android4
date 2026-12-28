@@ -4,6 +4,7 @@ import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -19,6 +20,16 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
+
+    // --- NASTAVENÍ VZHLEDU RÁMEČKŮ ---
+    private static final String COLOR_BORDER_ACTIVE = "#00FF00";   // Zelený rámeček aktivního hráče
+    private static final String COLOR_BORDER_INACTIVE = "#FFFFFF"; // Bílý rámeček neaktivního hráče
+    private static final String COLOR_BORDER_INNINGS = "#FFCA28";  // Žlutý rámeček náběhů
+
+    private static final int STROKE_WIDTH_ACTIVE_DP = 4;   // Tloušťka rámečku aktivního hráče
+    private static final int STROKE_WIDTH_INACTIVE_DP = 2; // Tloušťka rámečku neaktivního hráče
+    private static final int STROKE_WIDTH_INNINGS_DP = 2;  // Tloušťka rámečku náběhů
+    private static final int CORNER_RADIUS_DP = 16;        // Zaoblení rohů rámečků
 
     private int score1 = 0, score2 = 0, innings = 1, activePlayer = 1;
     private boolean isMinusMode = false, isGameOver = false;
@@ -130,9 +141,18 @@ public class MainActivity extends AppCompatActivity {
 
         boolean limitReached = (innings >= maxInnings) || (score1 >= maxScore) || (score2 >= maxScore);
         int bgColor = limitReached ? Color.parseColor("#B71C1C") : Color.parseColor("#050C17");
-        tvScore1.setBackgroundColor(bgColor);
-        tvScore2.setBackgroundColor(bgColor);
 
+        // Rámečky kolem skóre a náběhů
+        int stroke1 = Color.parseColor(activePlayer == 1 ? COLOR_BORDER_ACTIVE : COLOR_BORDER_INACTIVE);
+        int stroke2 = Color.parseColor(activePlayer == 2 ? COLOR_BORDER_ACTIVE : COLOR_BORDER_INACTIVE);
+        int width1 = (activePlayer == 1) ? STROKE_WIDTH_ACTIVE_DP : STROKE_WIDTH_INACTIVE_DP;
+        int width2 = (activePlayer == 2) ? STROKE_WIDTH_ACTIVE_DP : STROKE_WIDTH_INACTIVE_DP;
+
+        tvScore1.setBackground(createBoxBackground(bgColor, stroke1, width1));
+        tvScore2.setBackground(createBoxBackground(bgColor, stroke2, width2));
+        tvInnings.setBackground(createBoxBackground(Color.parseColor("#050C17"), Color.parseColor(COLOR_BORDER_INNINGS), STROKE_WIDTH_INNINGS_DP));
+
+        // Zvýraznění textu aktivního hráče
         if (activePlayer == 1) {
             tvPlayer1Label.setTextColor(Color.parseColor("#FFD54F"));
             tvPlayer1Label.setTextSize(24);
@@ -160,6 +180,16 @@ public class MainActivity extends AppCompatActivity {
         btnMinus.setBackgroundColor(isMinusMode ? Color.parseColor("#FFA000") : Color.parseColor("#6A1B9A"));
 
         updateTimeAndPrice();
+    }
+
+    private GradientDrawable createBoxBackground(int fillColor, int strokeColor, int strokeWidthDp) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setShape(GradientDrawable.RECTANGLE);
+        drawable.setColor(fillColor);
+        float density = getResources().getDisplayMetrics().density;
+        drawable.setStroke((int) (strokeWidthDp * density), strokeColor);
+        drawable.setCornerRadius(CORNER_RADIUS_DP * density);
+        return drawable;
     }
 
     private void updateTimeAndPrice() {
