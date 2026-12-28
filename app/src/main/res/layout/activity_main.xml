@@ -80,9 +80,10 @@
                     android:id="@+id/tvPlayer1Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
                     android:text="Hráč 1"
                     android:textColor="#FFD54F"
-                    android:textSize="18sp"
+                    android:textSize="24dp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -108,11 +109,13 @@
                 android:paddingRight="12dp">
 
                 <TextView
+                    android:id="@+id/tvInningsLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
                     android:text="Náběhy"
                     android:textColor="#B0BEC5"
-                    android:textSize="15sp" />
+                    android:textSize="24dp" />
 
                 <TextView
                     android:id="@+id/tvInnings"
@@ -139,9 +142,10 @@
                     android:id="@+id/tvPlayer2Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
                     android:text="Hráč 2"
                     android:textColor="#FFFFFF"
-                    android:textSize="18sp" />
+                    android:textSize="24dp" />
 
                 <TextView
                     android:id="@+id/tvScore2"
@@ -168,7 +172,7 @@
             <Button
                 android:id="@+id/btnSwitchPlayer"
                 android:layout_width="0dp"
-                android:layout_height="55dp"
+                android:layout_height="56dp"
                 android:layout_margin="4dp"
                 android:layout_weight="1.2"
                 android:background="#1565C0"
@@ -180,7 +184,7 @@
             <Button
                 android:id="@+id/btnAdd1"
                 android:layout_width="0dp"
-                android:layout_height="55dp"
+                android:layout_height="56dp"
                 android:layout_margin="4dp"
                 android:layout_weight="1"
                 android:background="#2E7D32"
@@ -192,7 +196,7 @@
             <Button
                 android:id="@+id/btnAdd2"
                 android:layout_width="0dp"
-                android:layout_height="55dp"
+                android:layout_height="56dp"
                 android:layout_margin="4dp"
                 android:layout_weight="1"
                 android:background="#2E7D32"
@@ -204,7 +208,7 @@
             <Button
                 android:id="@+id/btnAdd10"
                 android:layout_width="0dp"
-                android:layout_height="55dp"
+                android:layout_height="56dp"
                 android:layout_margin="4dp"
                 android:layout_weight="1"
                 android:background="#2E7D32"
@@ -216,7 +220,7 @@
             <Button
                 android:id="@+id/btnAdd20"
                 android:layout_width="0dp"
-                android:layout_height="55dp"
+                android:layout_height="56dp"
                 android:layout_margin="4dp"
                 android:layout_weight="1"
                 android:background="#2E7D32"
@@ -228,7 +232,7 @@
             <Button
                 android:id="@+id/btnMinus"
                 android:layout_width="0dp"
-                android:layout_height="55dp"
+                android:layout_height="56dp"
                 android:layout_margin="4dp"
                 android:layout_weight="1"
                 android:background="#6A1B9A"
@@ -240,7 +244,7 @@
             <Button
                 android:id="@+id/btnReset"
                 android:layout_width="0dp"
-                android:layout_height="55dp"
+                android:layout_height="56dp"
                 android:layout_margin="4dp"
                 android:layout_weight="1"
                 android:background="#1C1C1C"
