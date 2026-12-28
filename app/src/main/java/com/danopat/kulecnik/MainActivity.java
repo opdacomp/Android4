@@ -4,6 +4,7 @@ import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
@@ -18,6 +19,7 @@ import android.text.style.StyleSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
@@ -257,6 +259,133 @@ public class MainActivity extends AppCompatActivity {
         return drawable;
     }
 
+    // --- POMOCNÉ METODY PRO SJEDNOCENÉ ZAOBLENÉ DIALOGY ---
+
+    private LinearLayout createDialogContainer() {
+        float density = getResources().getDisplayMetrics().density;
+        int padH = (int) (24 * density);
+        int padV = (int) (20 * density);
+
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setGravity(Gravity.CENTER_HORIZONTAL);
+        container.setPadding(padH, padV, padH, padV);
+        container.setBackground(createBoxBackground(
+                Color.parseColor("#050C17"),
+                Color.parseColor(COLOR_BORDER_INACTIVE),
+                STROKE_WIDTH_PLAYER_DP,
+                20
+        ));
+        return container;
+    }
+
+    private Button createDialogButton(String text, int fillColor) {
+        float density = getResources().getDisplayMetrics().density;
+        Button btn = new Button(this);
+        btn.setText(text);
+        btn.setTextColor(Color.WHITE);
+        btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        btn.setTypeface(null, Typeface.BOLD);
+        btn.setMinWidth(0);
+        btn.setMinimumWidth(0);
+        btn.setMinHeight(0);
+        btn.setMinimumHeight(0);
+        btn.setPadding((int) (20 * density), (int) (10 * density), (int) (20 * density), (int) (10 * density));
+        btn.setBackground(createBoxBackground(
+                fillColor,
+                Color.parseColor(COLOR_BORDER_BUTTON),
+                STROKE_WIDTH_BUTTON_DP,
+                CORNER_RADIUS_BAR_ITEM_DP
+        ));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        btn.setLayoutParams(params);
+        return btn;
+    }
+
+    private EditText createDialogInput(String hint, int inputType) {
+        float density = getResources().getDisplayMetrics().density;
+        EditText input = new EditText(this);
+        if (hint != null) input.setHint(hint);
+        input.setHintTextColor(Color.parseColor("#90A4AE"));
+        input.setTextColor(Color.WHITE);
+        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        input.setGravity(Gravity.CENTER);
+        input.setInputType(inputType);
+        input.setPadding((int) (16 * density), (int) (12 * density), (int) (16 * density), (int) (12 * density));
+        input.setBackground(createBoxBackground(
+                Color.parseColor("#0A192F"),
+                Color.parseColor(COLOR_BORDER_INACTIVE),
+                STROKE_WIDTH_INNINGS_DP,
+                CORNER_RADIUS_BAR_ITEM_DP
+        ));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        params.bottomMargin = (int) (14 * density);
+        input.setLayoutParams(params);
+        return input;
+    }
+
+    private AlertDialog showCustomDialog(View view, boolean cancelable) {
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(view)
+                .setCancelable(cancelable)
+                .create();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+        dialog.show();
+        return dialog;
+    }
+
+    private void showConfirmDialog(String title, String message, String positiveText, int positiveColor, Runnable onConfirm) {
+        float density = getResources().getDisplayMetrics().density;
+        LinearLayout container = createDialogContainer();
+
+        TextView tvTitle = new TextView(this);
+        tvTitle.setText(title);
+        tvTitle.setTextColor(Color.parseColor("#FFD54F"));
+        tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
+        tvTitle.setTypeface(null, Typeface.BOLD);
+        tvTitle.setGravity(Gravity.CENTER);
+        tvTitle.setPadding(0, 0, 0, (int) (12 * density));
+        container.addView(tvTitle);
+
+        TextView tvMsg = new TextView(this);
+        tvMsg.setText(message);
+        tvMsg.setTextColor(Color.WHITE);
+        tvMsg.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
+        tvMsg.setGravity(Gravity.CENTER);
+        tvMsg.setPadding(0, 0, 0, (int) (20 * density));
+        container.addView(tvMsg);
+
+        LinearLayout btnRow = new LinearLayout(this);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+        btnRow.setGravity(Gravity.CENTER);
+
+        Button btnCancel = createDialogButton("Zrušit", Color.parseColor("#1C1C1C"));
+        LinearLayout.LayoutParams cancelParams = (LinearLayout.LayoutParams) btnCancel.getLayoutParams();
+        cancelParams.rightMargin = (int) (16 * density);
+        btnCancel.setLayoutParams(cancelParams);
+
+        Button btnOk = createDialogButton(positiveText, positiveColor);
+
+        btnRow.addView(btnCancel);
+        btnRow.addView(btnOk);
+        container.addView(btnRow);
+
+        AlertDialog dialog = showCustomDialog(container, true);
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+        btnOk.setOnClickListener(v -> {
+            dialog.dismiss();
+            onConfirm.run();
+        });
+    }
+
     private void updateTimeAndPrice() {
         long seconds = elapsedHalfSeconds / 2;
         String sep = (elapsedHalfSeconds % 2 == 0) ? ":" : " ";
@@ -277,30 +406,33 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void confirmReset() {
-        new AlertDialog.Builder(this)
-                .setTitle("Vynulovat hru")
-                .setMessage("Opravdu chcete vynulovat skóre, náběhy a čas?")
-                .setPositiveButton("Ano", (d, w) -> resetGame())
-                .setNegativeButton("Zrušit", null)
-                .show();
+        showConfirmDialog(
+                "Vynulovat hru",
+                "Opravdu chcete vynulovat skóre, náběhy a čas?",
+                "Ano",
+                Color.parseColor("#D32F2F"),
+                this::resetGame
+        );
     }
 
     private void confirmGameOver() {
-        new AlertDialog.Builder(this)
-                .setTitle("Ukončit hru")
-                .setMessage("Opravdu chcete ukončit hru a zobrazit vyúčtování?")
-                .setPositiveButton("Ano", (d, w) -> showGameOverSummary())
-                .setNegativeButton("Zrušit", null)
-                .show();
+        showConfirmDialog(
+                "Ukončit hru",
+                "Opravdu chcete ukončit hru a zobrazit vyúčtování?",
+                "Ano",
+                Color.parseColor("#1565C0"),
+                this::showGameOverSummary
+        );
     }
 
     private void confirmExitApp() {
-        new AlertDialog.Builder(this)
-                .setTitle("Ukončit aplikaci")
-                .setMessage("Opravdu chcete ukončit aplikaci?")
-                .setPositiveButton("Ano", (d, w) -> finishAffinity())
-                .setNegativeButton("Zrušit", null)
-                .show();
+        showConfirmDialog(
+                "Ukončit aplikaci",
+                "Opravdu chcete ukončit aplikaci?",
+                "Ano",
+                Color.parseColor("#D32F2F"),
+                this::finishAffinity
+        );
     }
 
     private void showGameOverSummary() {
@@ -343,13 +475,29 @@ public class MainActivity extends AppCompatActivity {
 
         message.append("\n");
 
-        // Náběhy a čas hry v jednom řádku oddělené 5 mezerami, zvětšené o 1/2 (1.5x)
+        // Náběhy a čas hry v jednom řádku oddělené 5 mezerami, celý řádek zvětšený o 1/2 (1.5x)
+        // Číslovky náběhů a času hry navíc zvětšené o 1/2 a obarvené žlutě (#FFCA28)
+        String inningsStr = String.valueOf(innings);
         int startStats = message.length();
-        message.append("Náběhy: ").append(String.valueOf(innings))
-               .append("     ")
-               .append("Čas hry: ").append(timeStr);
+        message.append("Náběhy: ");
+        int startInningsNum = message.length();
+        message.append(inningsStr);
+        int endInningsNum = message.length();
+        message.append("     Čas hry: ");
+        int startTimeNum = message.length();
+        message.append(timeStr);
+        int endTimeNum = message.length();
         int endStats = message.length();
+
         message.setSpan(new RelativeSizeSpan(1.5f), startStats, endStats, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+        message.setSpan(new RelativeSizeSpan(1.5f), startInningsNum, endInningsNum, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        message.setSpan(new ForegroundColorSpan(Color.parseColor("#FFCA28")), startInningsNum, endInningsNum, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        message.setSpan(new StyleSpan(Typeface.BOLD), startInningsNum, endInningsNum, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+        message.setSpan(new RelativeSizeSpan(1.5f), startTimeNum, endTimeNum, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        message.setSpan(new ForegroundColorSpan(Color.parseColor("#FFCA28")), startTimeNum, endTimeNum, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        message.setSpan(new StyleSpan(Typeface.BOLD), startTimeNum, endTimeNum, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
         message.append("\n\n");
 
@@ -370,141 +518,234 @@ public class MainActivity extends AppCompatActivity {
         message.setSpan(new StyleSpan(Typeface.BOLD), startPriceValue, endPriceValue, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
         float density = getResources().getDisplayMetrics().density;
-        int padH = (int) (20 * density);
-        int padV = (int) (16 * density);
-
-        LinearLayout container = new LinearLayout(this);
-        container.setOrientation(LinearLayout.VERTICAL);
-        container.setGravity(Gravity.CENTER_HORIZONTAL);
-        container.setPadding(padH, padV, padH, padV);
+        LinearLayout container = createDialogContainer();
 
         TextView tvTitle = new TextView(this);
         tvTitle.setText(styledWinner);
+        tvTitle.setTextColor(Color.WHITE);
         tvTitle.setGravity(Gravity.CENTER);
         tvTitle.setPadding(0, 0, 0, (int) (12 * density));
         container.addView(tvTitle);
 
         TextView tvMsg = new TextView(this);
         tvMsg.setText(message);
+        tvMsg.setTextColor(Color.WHITE);
         tvMsg.setGravity(Gravity.CENTER);
         tvMsg.setPadding(0, 0, 0, (int) (20 * density));
         container.addView(tvMsg);
 
-        Button btnNewGame = new Button(this);
-        btnNewGame.setText("Nová hra");
-        btnNewGame.setTextColor(Color.WHITE);
+        Button btnNewGame = createDialogButton("Nová hra", Color.parseColor("#1565C0"));
         btnNewGame.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
-        btnNewGame.setTypeface(null, Typeface.BOLD);
-        btnNewGame.setPadding((int) (28 * density), (int) (12 * density), (int) (28 * density), (int) (12 * density));
-        btnNewGame.setBackground(createBoxBackground(
-                Color.parseColor("#1565C0"),
-                Color.parseColor(COLOR_BORDER_BUTTON),
-                STROKE_WIDTH_BUTTON_DP,
-                CORNER_RADIUS_BAR_ITEM_DP
-        ));
+        LinearLayout.LayoutParams btnParams = (LinearLayout.LayoutParams) btnNewGame.getLayoutParams();
+        btnParams.gravity = Gravity.CENTER_HORIZONTAL;
+        btnNewGame.setLayoutParams(btnParams);
         container.addView(btnNewGame);
 
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setView(container)
-                .setCancelable(false)
-                .create();
+        AlertDialog dialog = showCustomDialog(container, false);
 
         btnNewGame.setOnClickListener(v -> {
             dialog.dismiss();
             resetGame();
         });
-
-        dialog.show();
     }
 
     private void showSettingsMenu() {
-        SpannableString exitItem = new SpannableString("Ukončit aplikaci");
-        exitItem.setSpan(new ForegroundColorSpan(Color.parseColor("#FF9800")), 0, exitItem.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        float density = getResources().getDisplayMetrics().density;
+        LinearLayout container = createDialogContainer();
 
-        CharSequence[] items = {
+        TextView tvTitle = new TextView(this);
+        tvTitle.setText("Menu");
+        tvTitle.setTextColor(Color.parseColor("#FFD54F"));
+        tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
+        tvTitle.setTypeface(null, Typeface.BOLD);
+        tvTitle.setGravity(Gravity.CENTER);
+        tvTitle.setPadding(0, 0, 0, (int) (16 * density));
+        container.addView(tvTitle);
+
+        String[] labels = {
                 "Nastavení sazby",
                 "Maximum náběhů",
                 "Maximální skóre",
                 "Změna hesla",
-                exitItem
+                "Ukončit aplikaci"
         };
-        new AlertDialog.Builder(this)
-                .setTitle("Menu")
-                .setItems(items, (dialog, which) -> {
-                    switch (which) {
-                        case 0: promptPasswordThenRate(); break;
-                        case 1: promptNumber("Maximum náběhů (1–99)", maxInnings, 1, 99, val -> {
-                            maxInnings = val; prefs.edit().putInt("max_innings", val).apply(); updateUI();
-                        }); break;
-                        case 2: promptNumber("Maximální skóre (1–999)", maxScore, 1, 999, val -> {
-                            maxScore = val; prefs.edit().putInt("max_score", val).apply(); updateUI();
-                        }); break;
-                        case 3: promptChangePassword(); break;
-                        case 4: confirmExitApp(); break;
-                    }
-                }).show();
+
+        AlertDialog dialog = showCustomDialog(container, true);
+
+        for (int i = 0; i < labels.length; i++) {
+            final int index = i;
+            boolean isExit = (i == 4);
+            Button itemBtn = createDialogButton(
+                    labels[i],
+                    isExit ? Color.parseColor("#B71C1C") : Color.parseColor(COLOR_MENU_BG)
+            );
+            if (isExit) {
+                itemBtn.setTextColor(Color.parseColor("#FFCC80"));
+            }
+            LinearLayout.LayoutParams itemParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+            if (i < labels.length - 1) {
+                itemParams.bottomMargin = (int) (10 * density);
+            }
+            itemBtn.setLayoutParams(itemParams);
+            itemBtn.setOnClickListener(v -> {
+                dialog.dismiss();
+                switch (index) {
+                    case 0: promptPasswordThenRate(); break;
+                    case 1: promptNumber("Maximum náběhů (1–99)", maxInnings, 1, 99, val -> {
+                        maxInnings = val; prefs.edit().putInt("max_innings", val).apply(); updateUI();
+                    }); break;
+                    case 2: promptNumber("Maximální skóre (1–999)", maxScore, 1, 999, val -> {
+                        maxScore = val; prefs.edit().putInt("max_score", val).apply(); updateUI();
+                    }); break;
+                    case 3: promptChangePassword(); break;
+                    case 4: confirmExitApp(); break;
+                }
+            });
+            container.addView(itemBtn);
+        }
     }
 
     private void promptPasswordThenRate() {
-        EditText input = new EditText(this);
-        input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-        new AlertDialog.Builder(this)
-                .setTitle("Zadejte heslo")
-                .setView(input)
-                .setPositiveButton("OK", (d, w) -> {
-                    if (input.getText().toString().equals(savedPassword)) {
-                        promptNumber("Nová sazba (Kč/hod)", hourlyRate, 0, 9999, val -> {
-                            hourlyRate = val; prefs.edit().putInt("hourly_rate", val).apply(); updateUI();
-                        });
-                    } else {
-                        Toast.makeText(this, "Nesprávné heslo!", Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .setNegativeButton("Zrušit", null).show();
+        float density = getResources().getDisplayMetrics().density;
+        LinearLayout container = createDialogContainer();
+
+        TextView tvTitle = new TextView(this);
+        tvTitle.setText("Zadejte heslo");
+        tvTitle.setTextColor(Color.parseColor("#FFD54F"));
+        tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        tvTitle.setTypeface(null, Typeface.BOLD);
+        tvTitle.setGravity(Gravity.CENTER);
+        tvTitle.setPadding(0, 0, 0, (int) (14 * density));
+        container.addView(tvTitle);
+
+        EditText input = createDialogInput("Heslo", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        container.addView(input);
+
+        LinearLayout btnRow = new LinearLayout(this);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+        btnRow.setGravity(Gravity.CENTER);
+
+        Button btnCancel = createDialogButton("Zrušit", Color.parseColor("#1C1C1C"));
+        LinearLayout.LayoutParams cancelParams = (LinearLayout.LayoutParams) btnCancel.getLayoutParams();
+        cancelParams.rightMargin = (int) (16 * density);
+        btnCancel.setLayoutParams(cancelParams);
+
+        Button btnOk = createDialogButton("OK", Color.parseColor("#2E7D32"));
+        btnRow.addView(btnCancel);
+        btnRow.addView(btnOk);
+        container.addView(btnRow);
+
+        AlertDialog dialog = showCustomDialog(container, true);
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+        btnOk.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (input.getText().toString().equals(savedPassword)) {
+                promptNumber("Nová sazba (Kč/hod)", hourlyRate, 0, 9999, val -> {
+                    hourlyRate = val; prefs.edit().putInt("hourly_rate", val).apply(); updateUI();
+                });
+            } else {
+                Toast.makeText(this, "Nesprávné heslo!", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void promptChangePassword() {
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        EditText oldP = new EditText(this); oldP.setHint("Původní heslo");
-        oldP.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-        EditText newP = new EditText(this); newP.setHint("Nové heslo");
-        newP.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-        layout.addView(oldP); layout.addView(newP);
+        float density = getResources().getDisplayMetrics().density;
+        LinearLayout container = createDialogContainer();
 
-        new AlertDialog.Builder(this)
-                .setTitle("Změna hesla (výchozí: 1234)")
-                .setView(layout)
-                .setPositiveButton("Uložit", (d, w) -> {
-                    if (!oldP.getText().toString().equals(savedPassword)) {
-                        Toast.makeText(this, "Původní heslo nesouhlasí!", Toast.LENGTH_SHORT).show();
-                    } else if (!newP.getText().toString().isEmpty()) {
-                        savedPassword = newP.getText().toString();
-                        prefs.edit().putString("app_password", savedPassword).apply();
-                        Toast.makeText(this, "Heslo změněno", Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .setNegativeButton("Zrušit", null).show();
+        TextView tvTitle = new TextView(this);
+        tvTitle.setText("Změna hesla (výchozí: 1234)");
+        tvTitle.setTextColor(Color.parseColor("#FFD54F"));
+        tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        tvTitle.setTypeface(null, Typeface.BOLD);
+        tvTitle.setGravity(Gravity.CENTER);
+        tvTitle.setPadding(0, 0, 0, (int) (14 * density));
+        container.addView(tvTitle);
+
+        EditText oldP = createDialogInput("Původní heslo", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        EditText newP = createDialogInput("Nové heslo", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        container.addView(oldP);
+        container.addView(newP);
+
+        LinearLayout btnRow = new LinearLayout(this);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+        btnRow.setGravity(Gravity.CENTER);
+
+        Button btnCancel = createDialogButton("Zrušit", Color.parseColor("#1C1C1C"));
+        LinearLayout.LayoutParams cancelParams = (LinearLayout.LayoutParams) btnCancel.getLayoutParams();
+        cancelParams.rightMargin = (int) (16 * density);
+        btnCancel.setLayoutParams(cancelParams);
+
+        Button btnSave = createDialogButton("Uložit", Color.parseColor("#2E7D32"));
+        btnRow.addView(btnCancel);
+        btnRow.addView(btnSave);
+        container.addView(btnRow);
+
+        AlertDialog dialog = showCustomDialog(container, true);
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+        btnSave.setOnClickListener(v -> {
+            if (!oldP.getText().toString().equals(savedPassword)) {
+                Toast.makeText(this, "Původní heslo nesouhlasí!", Toast.LENGTH_SHORT).show();
+            } else if (!newP.getText().toString().isEmpty()) {
+                savedPassword = newP.getText().toString();
+                prefs.edit().putString("app_password", savedPassword).apply();
+                Toast.makeText(this, "Heslo změněno", Toast.LENGTH_SHORT).show();
+                dialog.dismiss();
+            }
+        });
     }
 
     private interface IntCallback { void onResult(int val); }
 
     private void promptNumber(String title, int current, int min, int max, IntCallback cb) {
-        EditText input = new EditText(this);
-        input.setInputType(InputType.TYPE_CLASS_NUMBER);
+        float density = getResources().getDisplayMetrics().density;
+        LinearLayout container = createDialogContainer();
+
+        TextView tvTitle = new TextView(this);
+        tvTitle.setText(title);
+        tvTitle.setTextColor(Color.parseColor("#FFD54F"));
+        tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        tvTitle.setTypeface(null, Typeface.BOLD);
+        tvTitle.setGravity(Gravity.CENTER);
+        tvTitle.setPadding(0, 0, 0, (int) (14 * density));
+        container.addView(tvTitle);
+
+        EditText input = createDialogInput(null, InputType.TYPE_CLASS_NUMBER);
         input.setText(String.valueOf(current));
-        new AlertDialog.Builder(this)
-                .setTitle(title)
-                .setView(input)
-                .setPositiveButton("Uložit", (d, w) -> {
-                    try {
-                        int val = Integer.parseInt(input.getText().toString());
-                        if (val >= min && val <= max) cb.onResult(val);
-                        else Toast.makeText(this, "Hodnota mimo rozsah!", Toast.LENGTH_SHORT).show();
-                    } catch (NumberFormatException e) {
-                        Toast.makeText(this, "Neplatné číslo!", Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .setNegativeButton("Zrušit", null).show();
+        input.setSelection(input.getText().length());
+        container.addView(input);
+
+        LinearLayout btnRow = new LinearLayout(this);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+        btnRow.setGravity(Gravity.CENTER);
+
+        Button btnCancel = createDialogButton("Zrušit", Color.parseColor("#1C1C1C"));
+        LinearLayout.LayoutParams cancelParams = (LinearLayout.LayoutParams) btnCancel.getLayoutParams();
+        cancelParams.rightMargin = (int) (16 * density);
+        btnCancel.setLayoutParams(cancelParams);
+
+        Button btnSave = createDialogButton("Uložit", Color.parseColor("#2E7D32"));
+        btnRow.addView(btnCancel);
+        btnRow.addView(btnSave);
+        container.addView(btnRow);
+
+        AlertDialog dialog = showCustomDialog(container, true);
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+        btnSave.setOnClickListener(v -> {
+            try {
+                int val = Integer.parseInt(input.getText().toString());
+                if (val >= min && val <= max) {
+                    dialog.dismiss();
+                    cb.onResult(val);
+                } else {
+                    Toast.makeText(this, "Hodnota mimo rozsah!", Toast.LENGTH_SHORT).show();
+                }
+            } catch (NumberFormatException e) {
+                Toast.makeText(this, "Neplatné číslo!", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 }
