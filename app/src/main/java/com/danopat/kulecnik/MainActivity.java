@@ -132,8 +132,8 @@ public class MainActivity extends AppCompatActivity {
         tvScore1.setBackgroundColor(bgColor);
         tvScore2.setBackgroundColor(bgColor);
 
-        tvPlayer1Label.setTextColor(activePlayer == 1 ? Color.parseColor("#FFD54F") : Color.WHITE);
-        tvPlayer2Label.setTextColor(activePlayer == 2 ? Color.parseColor("#FFD54F") : Color.WHITE);
+        tvPlayer1Label.setTextColor(activePlayer == 1 ? Color.parseColor("#00FF00") : Color.WHITE);
+        tvPlayer2Label.setTextColor(activePlayer == 2 ? Color.parseColor("#00FF00") : Color.WHITE);
 
         int btnColor = isMinusMode ? Color.parseColor("#D32F2F") : Color.parseColor("#2E7D32");
         String prefix = isMinusMode ? "-" : "";
