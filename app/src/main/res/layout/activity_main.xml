@@ -107,8 +107,8 @@
 
                 <TextView
                     android:id="@+id/tvInnings"
-                    android:layout_width="96dp"
-                    android:layout_height="wrap_content"
+                    android:layout_width="80dp"
+                    android:layout_height="60dp"
                     android:background="#050C17"
                     android:gravity="center"
                     android:padding="8dp"
