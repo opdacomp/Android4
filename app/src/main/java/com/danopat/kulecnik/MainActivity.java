@@ -270,6 +270,10 @@ public class MainActivity extends AppCompatActivity {
         container.setOrientation(LinearLayout.VERTICAL);
         container.setGravity(Gravity.CENTER_HORIZONTAL);
         container.setPadding(padH, padV, padH, padV);
+        container.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
         container.setBackground(createBoxBackground(
                 Color.parseColor("#050C17"),
                 Color.parseColor(COLOR_BORDER_INACTIVE),
@@ -305,7 +309,7 @@ public class MainActivity extends AppCompatActivity {
         return btn;
     }
 
-    private EditText createDialogInput(String hint, int inputType) {
+    private EditText createDialogInput(String hint, int inputType, int maxDigits) {
         float density = getResources().getDisplayMetrics().density;
         EditText input = new EditText(this);
         if (hint != null) input.setHint(hint);
@@ -321,10 +325,28 @@ public class MainActivity extends AppCompatActivity {
                 1,
                 CORNER_RADIUS_BAR_ITEM_DP
         ));
+
+        int width = ViewGroup.LayoutParams.WRAP_CONTENT;
+        if (maxDigits > 0) {
+            input.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+            input.setFilters(new android.text.InputFilter[]{
+                    new android.text.InputFilter.LengthFilter(maxDigits)
+            });
+            StringBuilder sample = new StringBuilder();
+            for (int i = 0; i < maxDigits; i++) {
+                sample.append("8");
+            }
+            float textWidth = input.getPaint().measureText(sample.toString());
+            width = (int) Math.ceil(textWidth) + (int) (40 * density);
+        } else {
+            input.setMinEms(8);
+        }
+
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
+                width,
                 ViewGroup.LayoutParams.WRAP_CONTENT
         );
+        params.gravity = Gravity.CENTER_HORIZONTAL;
         params.bottomMargin = (int) (14 * density);
         input.setLayoutParams(params);
         return input;
@@ -337,8 +359,18 @@ public class MainActivity extends AppCompatActivity {
                 .create();
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            dialog.getWindow().setLayout(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
         }
         dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setLayout(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+        }
         return dialog;
     }
 
@@ -629,7 +661,7 @@ public class MainActivity extends AppCompatActivity {
         tvTitle.setPadding(0, 0, 0, (int) (14 * density));
         container.addView(tvTitle);
 
-        EditText input = createDialogInput("Heslo", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        EditText input = createDialogInput("Heslo", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD, 0);
         container.addView(input);
 
         LinearLayout btnRow = new LinearLayout(this);
@@ -673,8 +705,8 @@ public class MainActivity extends AppCompatActivity {
         tvTitle.setPadding(0, 0, 0, (int) (14 * density));
         container.addView(tvTitle);
 
-        EditText oldP = createDialogInput("Původní heslo", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-        EditText newP = createDialogInput("Nové heslo", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        EditText oldP = createDialogInput("Původní heslo", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD, 0);
+        EditText newP = createDialogInput("Nové heslo", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD, 0);
         container.addView(oldP);
         container.addView(newP);
 
@@ -721,7 +753,8 @@ public class MainActivity extends AppCompatActivity {
         tvTitle.setPadding(0, 0, 0, (int) (14 * density));
         container.addView(tvTitle);
 
-        EditText input = createDialogInput(null, InputType.TYPE_CLASS_NUMBER);
+        int maxDigits = String.valueOf(max).length();
+        EditText input = createDialogInput(null, InputType.TYPE_CLASS_NUMBER, maxDigits);
         input.setText(String.valueOf(current));
         input.setSelection(input.getText().length());
         container.addView(input);
