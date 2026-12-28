@@ -1,6 +1,5 @@
 package com.danopat.kulecnik;
 
-import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -380,7 +379,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private Dialog showCustomDialog(View view, boolean cancelable) {
-        // Čistý Dialog bez systémového AlertDialog rámečku, který vynucuje minimální šířku okna
         Dialog dialog = new Dialog(this);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(view);
@@ -733,10 +731,19 @@ public class MainActivity extends AppCompatActivity {
 
         container.addView(createDialogTitle("Změna hesla (výchozí: 1234)"));
 
-        EditText oldP = createDialogInput("Původní heslo", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD, 0);
-        EditText newP = createDialogInput("Nové heslo", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD, 0);
+        int passInputType = InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD;
+        EditText oldP = createDialogInput("Původní heslo", passInputType, 0);
+        EditText newP1 = createDialogInput("Nové heslo", passInputType, 0);
+        EditText newP2 = createDialogInput("Potvrzení nového hesla", passInputType, 0);
+
+        // Sjednocení šířky všech tří polí podle nejširšího zástupného textu ("Potvrzení nového hesla")
+        int unifiedWidth = newP2.getLayoutParams().width;
+        ((LinearLayout.LayoutParams) oldP.getLayoutParams()).width = unifiedWidth;
+        ((LinearLayout.LayoutParams) newP1.getLayoutParams()).width = unifiedWidth;
+
         container.addView(oldP);
-        container.addView(newP);
+        container.addView(newP1);
+        container.addView(newP2);
 
         LinearLayout btnRow = new LinearLayout(this);
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -759,10 +766,18 @@ public class MainActivity extends AppCompatActivity {
         Dialog dialog = showCustomDialog(container, true);
         btnCancel.setOnClickListener(v -> dialog.dismiss());
         btnSave.setOnClickListener(v -> {
-            if (!oldP.getText().toString().equals(savedPassword)) {
+            String oldPassStr = oldP.getText().toString();
+            String newPass1Str = newP1.getText().toString();
+            String newPass2Str = newP2.getText().toString();
+
+            if (!oldPassStr.equals(savedPassword)) {
                 Toast.makeText(this, "Původní heslo nesouhlasí!", Toast.LENGTH_SHORT).show();
-            } else if (!newP.getText().toString().isEmpty()) {
-                savedPassword = newP.getText().toString();
+            } else if (newPass1Str.isEmpty()) {
+                Toast.makeText(this, "Zadejte nové heslo!", Toast.LENGTH_SHORT).show();
+            } else if (!newPass1Str.equals(newPass2Str)) {
+                Toast.makeText(this, "Nová hesla se neshodují!", Toast.LENGTH_SHORT).show();
+            } else {
+                savedPassword = newPass1Str;
                 prefs.edit().putString("app_password", savedPassword).apply();
                 Toast.makeText(this, "Heslo změněno", Toast.LENGTH_SHORT).show();
                 dialog.dismiss();
