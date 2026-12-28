@@ -9,6 +9,9 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.Button;
@@ -28,6 +31,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String COLOR_BORDER_INNINGS = "#2196F3";  // Modrý rámeček náběhů
     private static final String COLOR_BORDER_BUTTON = "#FFFFFF";   // Bílý rámeček kolem tlačítek
     private static final String COLOR_BORDER_BAR_ITEM = "#2196F3"; // Modrý rámeček pro displeje Čas, Sazba, Cena
+    private static final String COLOR_MENU_BG = "#050050";         // Tmavé pozadí tlačítka Menu
 
     private static final int STROKE_WIDTH_PLAYER_DP = 3;   // Oba hráči 3 dp
     private static final int STROKE_WIDTH_INNINGS_DP = 2;  // Náběhy 2 dp
@@ -179,10 +183,10 @@ public class MainActivity extends AppCompatActivity {
         tvRate.setBackground(createBoxBackground(boxFill, barStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
         tvPrice.setBackground(createBoxBackground(boxFill, barStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
 
-        // Tlačítka Konec hry a Menu: bílý rámeček 1 dp, rohy 10 dp, Menu s tmavším pozadím
+        // Tlačítka Konec hry a Menu: bílý rámeček 1 dp, rohy 10 dp, Menu s tmavým pozadím #050050
         int whiteStroke = Color.parseColor(COLOR_BORDER_BUTTON);
         int gameOverFill = Color.parseColor("#1565C0");
-        int menuDarkFill = Color.parseColor("#102542");
+        int menuDarkFill = Color.parseColor(COLOR_MENU_BG);
 
         btnGameOver.setBackground(createBoxBackground(gameOverFill, whiteStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
         btnSettings.setBackground(createBoxBackground(menuDarkFill, whiteStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
@@ -284,6 +288,15 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 
+    private void confirmExitApp() {
+        new AlertDialog.Builder(this)
+                .setTitle("Ukončit aplikaci")
+                .setMessage("Opravdu chcete ukončit aplikaci?")
+                .setPositiveButton("Ano", (d, w) -> finishAffinity())
+                .setNegativeButton("Zrušit", null)
+                .show();
+    }
+
     private void showGameOverSummary() {
         isGameOver = true;
         long seconds = elapsedHalfSeconds / 2;
@@ -300,7 +313,16 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showSettingsMenu() {
-        String[] items = {"Nastavení sazby", "Maximum náběhů", "Maximální skóre", "Změna hesla", "Ukončit aplikaci"};
+        SpannableString exitItem = new SpannableString("Ukončit aplikaci");
+        exitItem.setSpan(new ForegroundColorSpan(Color.parseColor("#FF9800")), 0, exitItem.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+        CharSequence[] items = {
+                "Nastavení sazby",
+                "Maximum náběhů",
+                "Maximální skóre",
+                "Změna hesla",
+                exitItem
+        };
         new AlertDialog.Builder(this)
                 .setTitle("Menu")
                 .setItems(items, (dialog, which) -> {
@@ -313,7 +335,7 @@ public class MainActivity extends AppCompatActivity {
                             maxScore = val; prefs.edit().putInt("max_score", val).apply(); updateUI();
                         }); break;
                         case 3: promptChangePassword(); break;
-                        case 4: finishAffinity(); break;
+                        case 4: confirmExitApp(); break;
                     }
                 }).show();
     }
