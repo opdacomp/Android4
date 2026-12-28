@@ -10,8 +10,11 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
 import android.text.SpannableString;
+import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
+import android.text.style.StyleSpan;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.Button;
@@ -304,9 +307,36 @@ public class MainActivity extends AppCompatActivity {
         int price = (int) Math.round((seconds / 3600.0) * hourlyRate);
         String winner = score1 > score2 ? "Vítěz: Hráč 1" : (score2 > score1 ? "Vítěz: Hráč 2" : "Remíza");
 
+        String s1 = String.valueOf(score1);
+        String s2 = String.valueOf(score2);
+        String scoreLine = "Skóre: " + s1 + " : " + s2;
+
+        SpannableStringBuilder message = new SpannableStringBuilder();
+        message.append(scoreLine);
+
+        // Zvětšení celého řádku se skóre 2x
+        message.setSpan(new RelativeSizeSpan(2.0f), 0, scoreLine.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+        // Žlutá barva a tučné písmo pro skóre hráče 1
+        int startS1 = "Skóre: ".length();
+        int endS1 = startS1 + s1.length();
+        message.setSpan(new ForegroundColorSpan(Color.parseColor("#FFCA28")), startS1, endS1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        message.setSpan(new StyleSpan(Typeface.BOLD), startS1, endS1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+        // Žlutá barva a tučné písmo pro skóre hráče 2
+        int startS2 = endS1 + " : ".length();
+        int endS2 = startS2 + s2.length();
+        message.setSpan(new ForegroundColorSpan(Color.parseColor("#FFCA28")), startS2, endS2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        message.setSpan(new StyleSpan(Typeface.BOLD), startS2, endS2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+        // Zbytek textu standardní velikostí
+        message.append("\nNáběhy: ").append(String.valueOf(innings))
+               .append("\nČas hry: ").append(timeStr)
+               .append("\n\nCena: ").append(String.valueOf(price)).append(" Kč");
+
         new AlertDialog.Builder(this)
                 .setTitle(winner)
-                .setMessage("Skóre: " + score1 + " : " + score2 + "\nNáběhy: " + innings + "\nČas hry: " + timeStr + "\n\nCena: " + price + " Kč")
+                .setMessage(message)
                 .setCancelable(false)
                 .setPositiveButton("Nová hra", (d, w) -> resetGame())
                 .show();
