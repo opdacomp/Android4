@@ -26,8 +26,8 @@ public class MainActivity extends AppCompatActivity {
     private static final String COLOR_BORDER_ACTIVE = "#FFCA28";   // Žlutý rámeček aktivního hráče
     private static final String COLOR_BORDER_INACTIVE = "#2196F3"; // Modrý rámeček neaktivního hráče
     private static final String COLOR_BORDER_INNINGS = "#2196F3";  // Modrý rámeček náběhů
-    private static final String COLOR_BORDER_BUTTON = "#FFFFFF";   // Bílý rámeček kolem kulatých tlačítek
-    private static final String COLOR_BORDER_BAR_ITEM = "#2196F3"; // Stejná modrá barva rámečku pro Menu, Konec hry, Čas, Sazba, Cena
+    private static final String COLOR_BORDER_BUTTON = "#FFFFFF";   // Bílý rámeček kolem tlačítek
+    private static final String COLOR_BORDER_BAR_ITEM = "#2196F3"; // Modrý rámeček pro displeje Čas, Sazba, Cena
 
     private static final int STROKE_WIDTH_PLAYER_DP = 3;   // Oba hráči 3 dp
     private static final int STROKE_WIDTH_INNINGS_DP = 2;  // Náběhy 2 dp
@@ -173,15 +173,19 @@ public class MainActivity extends AppCompatActivity {
         tvScore2.setBackground(createBoxBackground(bgColor, stroke2, STROKE_WIDTH_PLAYER_DP, CORNER_RADIUS_PLAYER_DP));
         tvInnings.setBackground(createBoxBackground(boxFill, inningsStroke, STROKE_WIDTH_INNINGS_DP, CORNER_RADIUS_INNINGS_DP));
 
-        // Jednotné rámečky (tloušťka 1 dp, stejné rohy 10 dp) pro Menu, Konec hry, Čas, Sazba a Cena
+        // Displeje Čas, Sazba, Cena: modrý rámeček 1 dp, rohy 10 dp
         int barStroke = Color.parseColor(COLOR_BORDER_BAR_ITEM);
-        int actionBtnFill = Color.parseColor("#1565C0");
-
-        btnSettings.setBackground(createBoxBackground(actionBtnFill, barStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
-        btnGameOver.setBackground(createBoxBackground(actionBtnFill, barStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
         tvTime.setBackground(createBoxBackground(boxFill, barStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
         tvRate.setBackground(createBoxBackground(boxFill, barStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
         tvPrice.setBackground(createBoxBackground(boxFill, barStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
+
+        // Tlačítka Konec hry a Menu: bílý rámeček 1 dp, rohy 10 dp, Menu s tmavším pozadím
+        int whiteStroke = Color.parseColor(COLOR_BORDER_BUTTON);
+        int gameOverFill = Color.parseColor("#1565C0");
+        int menuDarkFill = Color.parseColor("#102542");
+
+        btnGameOver.setBackground(createBoxBackground(gameOverFill, whiteStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
+        btnSettings.setBackground(createBoxBackground(menuDarkFill, whiteStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
 
         // Zvýraznění barvy a tučnosti aktivního hráče (velikost zůstává 24 dp)
         if (activePlayer == 1) {
@@ -200,27 +204,26 @@ public class MainActivity extends AppCompatActivity {
 
         // Kulatá tlačítka s rámečkem 2 dp
         int btnColor = isMinusMode ? Color.parseColor("#D32F2F") : Color.parseColor("#2E7D32");
-        int btnStroke = Color.parseColor(COLOR_BORDER_BUTTON);
         String prefix = isMinusMode ? "-" : "";
 
-        btnSwitchPlayer.setBackground(createCircleBackground(Color.parseColor("#1565C0"), btnStroke, STROKE_WIDTH_BUTTON_DP));
+        btnSwitchPlayer.setBackground(createCircleBackground(Color.parseColor("#1565C0"), whiteStroke, STROKE_WIDTH_BUTTON_DP));
 
-        btnAdd1.setBackground(createCircleBackground(btnColor, btnStroke, STROKE_WIDTH_BUTTON_DP));
+        btnAdd1.setBackground(createCircleBackground(btnColor, whiteStroke, STROKE_WIDTH_BUTTON_DP));
         btnAdd1.setText(prefix + "1");
 
-        btnAdd2.setBackground(createCircleBackground(btnColor, btnStroke, STROKE_WIDTH_BUTTON_DP));
+        btnAdd2.setBackground(createCircleBackground(btnColor, whiteStroke, STROKE_WIDTH_BUTTON_DP));
         btnAdd2.setText(prefix + "2");
 
-        btnAdd10.setBackground(createCircleBackground(btnColor, btnStroke, STROKE_WIDTH_BUTTON_DP));
+        btnAdd10.setBackground(createCircleBackground(btnColor, whiteStroke, STROKE_WIDTH_BUTTON_DP));
         btnAdd10.setText(prefix + "10");
 
-        btnAdd20.setBackground(createCircleBackground(btnColor, btnStroke, STROKE_WIDTH_BUTTON_DP));
+        btnAdd20.setBackground(createCircleBackground(btnColor, whiteStroke, STROKE_WIDTH_BUTTON_DP));
         btnAdd20.setText(prefix + "20");
 
         int minusColor = isMinusMode ? Color.parseColor("#FFA000") : Color.parseColor("#6A1B9A");
-        btnMinus.setBackground(createCircleBackground(minusColor, btnStroke, STROKE_WIDTH_BUTTON_DP));
+        btnMinus.setBackground(createCircleBackground(minusColor, whiteStroke, STROKE_WIDTH_BUTTON_DP));
 
-        btnReset.setBackground(createCircleBackground(Color.parseColor("#1C1C1C"), btnStroke, STROKE_WIDTH_BUTTON_DP));
+        btnReset.setBackground(createCircleBackground(Color.parseColor("#1C1C1C"), whiteStroke, STROKE_WIDTH_BUTTON_DP));
 
         updateTimeAndPrice();
     }
