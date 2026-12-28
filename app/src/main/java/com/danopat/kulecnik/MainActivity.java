@@ -9,11 +9,9 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
-import android.text.SpannableStringBuilder;
+import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
-import android.text.style.RelativeSizeSpan;
-import android.text.style.StyleSpan;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.Button;
@@ -306,42 +304,9 @@ public class MainActivity extends AppCompatActivity {
         int price = (int) Math.round((seconds / 3600.0) * hourlyRate);
         String winner = score1 > score2 ? "Vítěz: Hráč 1" : (score2 > score1 ? "Vítěz: Hráč 2" : "Remíza");
 
-        SpannableStringBuilder summary = new SpannableStringBuilder();
-
-        // "Skóre: " -> 2x větší
-        int startScoreLabel = summary.length();
-        summary.append("Skóre: ");
-        summary.setSpan(new RelativeSizeSpan(2.0f), startScoreLabel, summary.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-
-        // Číslice skóre -> 2x větší, tučné a žluté
-        int startScoreVal = summary.length();
-        summary.append(score1 + " : " + score2);
-        summary.setSpan(new RelativeSizeSpan(2.0f), startScoreVal, summary.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        summary.setSpan(new StyleSpan(Typeface.BOLD), startScoreVal, summary.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        summary.setSpan(new ForegroundColorSpan(Color.parseColor("#FBC02D")), startScoreVal, summary.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-
-        // Náběhy a Čas hry -> standardní velikost
-        summary.append("
-Náběhy: " + innings + "
-Čas hry: " + timeStr + "
-
-");
-
-        // "Cena: " -> 2x větší
-        int startPriceLabel = summary.length();
-        summary.append("Cena: ");
-        summary.setSpan(new RelativeSizeSpan(2.0f), startPriceLabel, summary.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-
-        // Číslovka ceny a jednotka ("X Kč") -> 3x větší, tučné a zelené
-        int startPriceVal = summary.length();
-        summary.append(price + " Kč");
-        summary.setSpan(new RelativeSizeSpan(3.0f), startPriceVal, summary.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        summary.setSpan(new StyleSpan(Typeface.BOLD), startPriceVal, summary.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        summary.setSpan(new ForegroundColorSpan(Color.parseColor("#2E7D32")), startPriceVal, summary.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-
         new AlertDialog.Builder(this)
                 .setTitle(winner)
-                .setMessage(summary)
+                .setMessage("Skóre: " + score1 + " : " + score2 + "\nNáběhy: " + innings + "\nČas hry: " + timeStr + "\n\nCena: " + price + " Kč")
                 .setCancelable(false)
                 .setPositiveButton("Nová hra", (d, w) -> resetGame())
                 .show();
