@@ -16,6 +16,7 @@ import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
 import android.text.style.StyleSpan;
 import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -309,9 +310,14 @@ public class MainActivity extends AppCompatActivity {
         int price = (int) Math.round((seconds / 3600.0) * hourlyRate);
         String winner = score1 > score2 ? "Vítěz: Hráč 1" : (score2 > score1 ? "Vítěz: Hráč 2" : "Remíza");
 
-        // Nadpis dialogu (Vítěz) zvětšený 3x
+        // Nadpis dialogu (Vítěz) zvětšený 3x, "Hráč 1" nebo "Hráč 2" zeleně (#00FF00)
         SpannableString styledWinner = new SpannableString(winner);
         styledWinner.setSpan(new RelativeSizeSpan(3.0f), 0, winner.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        int playerIdx = winner.indexOf("Hráč ");
+        if (playerIdx >= 0) {
+            styledWinner.setSpan(new ForegroundColorSpan(Color.parseColor("#00FF00")), playerIdx, winner.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            styledWinner.setSpan(new StyleSpan(Typeface.BOLD), playerIdx, winner.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
 
         String s1 = String.valueOf(score1);
         String s2 = String.valueOf(score2);
@@ -335,10 +341,17 @@ public class MainActivity extends AppCompatActivity {
         message.setSpan(new ForegroundColorSpan(Color.parseColor("#FFCA28")), startS2, endS2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         message.setSpan(new StyleSpan(Typeface.BOLD), startS2, endS2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
-        // Náběhy a čas hry standardní velikostí
-        message.append("\nNáběhy: ").append(String.valueOf(innings))
-               .append("\nČas hry: ").append(timeStr)
-               .append("\n\n");
+        message.append("\n");
+
+        // Náběhy a čas hry v jednom řádku oddělené 5 mezerami, zvětšené o 1/2 (1.5x)
+        int startStats = message.length();
+        message.append("Náběhy: ").append(String.valueOf(innings))
+               .append("     ")
+               .append("Čas hry: ").append(timeStr);
+        int endStats = message.length();
+        message.setSpan(new RelativeSizeSpan(1.5f), startStats, endStats, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+        message.append("\n\n");
 
         // Řádek s cenou: "Cena: " 2x větší, "<číslo> Kč" 3x větší a červené (#FF0000)
         String priceLabel = "Cena: ";
@@ -356,12 +369,52 @@ public class MainActivity extends AppCompatActivity {
         message.setSpan(new ForegroundColorSpan(Color.parseColor("#FF0000")), startPriceValue, endPriceValue, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         message.setSpan(new StyleSpan(Typeface.BOLD), startPriceValue, endPriceValue, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
-        new AlertDialog.Builder(this)
-                .setTitle(styledWinner)
-                .setMessage(message)
+        float density = getResources().getDisplayMetrics().density;
+        int padH = (int) (20 * density);
+        int padV = (int) (16 * density);
+
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setGravity(Gravity.CENTER_HORIZONTAL);
+        container.setPadding(padH, padV, padH, padV);
+
+        TextView tvTitle = new TextView(this);
+        tvTitle.setText(styledWinner);
+        tvTitle.setGravity(Gravity.CENTER);
+        tvTitle.setPadding(0, 0, 0, (int) (12 * density));
+        container.addView(tvTitle);
+
+        TextView tvMsg = new TextView(this);
+        tvMsg.setText(message);
+        tvMsg.setGravity(Gravity.CENTER);
+        tvMsg.setPadding(0, 0, 0, (int) (20 * density));
+        container.addView(tvMsg);
+
+        Button btnNewGame = new Button(this);
+        btnNewGame.setText("Nová hra");
+        btnNewGame.setTextColor(Color.WHITE);
+        btnNewGame.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        btnNewGame.setTypeface(null, Typeface.BOLD);
+        btnNewGame.setPadding((int) (28 * density), (int) (12 * density), (int) (28 * density), (int) (12 * density));
+        btnNewGame.setBackground(createBoxBackground(
+                Color.parseColor("#1565C0"),
+                Color.parseColor(COLOR_BORDER_BUTTON),
+                STROKE_WIDTH_BUTTON_DP,
+                CORNER_RADIUS_BAR_ITEM_DP
+        ));
+        container.addView(btnNewGame);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(container)
                 .setCancelable(false)
-                .setPositiveButton("Nová hra", (d, w) -> resetGame())
-                .show();
+                .create();
+
+        btnNewGame.setOnClickListener(v -> {
+            dialog.dismiss();
+            resetGame();
+        });
+
+        dialog.show();
     }
 
     private void showSettingsMenu() {
