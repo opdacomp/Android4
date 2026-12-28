@@ -56,7 +56,7 @@ public class MainActivity extends AppCompatActivity {
     private static final float BAR_TEXT_SIZE_DP = 20f;     // Velikost písma ve spodní liště (Čas, Sazba, Cena, Konec hry, Menu)
 
     private int score1 = 0, score2 = 0, innings = 1, activePlayer = 1;
-    private boolean isMinusMode = false, isGameOver = false;
+    private boolean isMinusMode = false, isGameOver = false, wasScoreReset = false;
     private long elapsedHalfSeconds = 0;
 
     private int hourlyRate, maxInnings, maxScore;
@@ -636,21 +636,34 @@ public class MainActivity extends AppCompatActivity {
         tvPrice.setText("Cena: " + price + " Kč");
     }
 
+    // Kompletní reset při stisku "Nová hra" na obrazovce Konec hry
     private void resetGame() {
         score1 = 0; score2 = 0; innings = 1; activePlayer = 1;
         elapsedHalfSeconds = 0; isMinusMode = false; isGameOver = false;
+        wasScoreReset = false;
         timerHandler.removeCallbacks(timerRunnable);
         timerHandler.postDelayed(timerRunnable, 500);
+        updateUI();
+    }
+
+    // Reset pouze skóre a náběhů při stisku tlačítka "000" (čas a cena běží dál)
+    private void resetScoreAndInnings() {
+        score1 = 0;
+        score2 = 0;
+        innings = 1;
+        activePlayer = 1;
+        isMinusMode = false;
+        wasScoreReset = true;
         updateUI();
     }
 
     private void confirmReset() {
         showConfirmDialog(
                 "Vynulovat hru",
-                "Opravdu chcete vynulovat skóre, náběhy a čas?",
+                "Opravdu chcete vynulovat skóre a náběhy?",
                 "Ano",
                 Color.parseColor("#D32F2F"),
-                this::resetGame
+                this::resetScoreAndInnings
         );
     }
 
@@ -679,40 +692,35 @@ public class MainActivity extends AppCompatActivity {
         long seconds = elapsedHalfSeconds / 2;
         String timeStr = String.format(Locale.getDefault(), "%d:%02d", seconds / 3600, (seconds % 3600) / 60);
         int price = (int) Math.round((seconds / 3600.0) * hourlyRate);
-        String winner = score1 > score2 ? "Vítěz: Hráč 1" : (score2 > score1 ? "Vítěz: Hráč 2" : "Remíza");
-
-        // Nadpis dialogu (Vítěz) zvětšený 3x, "Hráč 1" nebo "Hráč 2" zeleně (#00FF00)
-        SpannableString styledWinner = new SpannableString(winner);
-        styledWinner.setSpan(new RelativeSizeSpan(3.0f), 0, winner.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        int playerIdx = winner.indexOf("Hráč ");
-        if (playerIdx >= 0) {
-            styledWinner.setSpan(new ForegroundColorSpan(Color.parseColor("#00FF00")), playerIdx, winner.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            styledWinner.setSpan(new StyleSpan(Typeface.BOLD), playerIdx, winner.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
-
-        String s1 = String.valueOf(score1);
-        String s2 = String.valueOf(score2);
-        String scoreLine = "Skóre: " + s1 + " : " + s2;
 
         SpannableStringBuilder message = new SpannableStringBuilder();
-        message.append(scoreLine);
 
-        // Zvětšení celého řádku se skóre 2x
-        message.setSpan(new RelativeSizeSpan(2.0f), 0, scoreLine.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        // Skóre zobrazíme jen tehdy, pokud nedošlo k vynulování přes "000"
+        if (!wasScoreReset) {
+            String s1 = String.valueOf(score1);
+            String s2 = String.valueOf(score2);
+            String scoreLine = "Skóre: " + s1 + " : " + s2;
 
-        // Žlutá barva a tučné písmo pro skóre hráče 1
-        int startS1 = "Skóre: ".length();
-        int endS1 = startS1 + s1.length();
-        message.setSpan(new ForegroundColorSpan(Color.parseColor("#FFCA28")), startS1, endS1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        message.setSpan(new StyleSpan(Typeface.BOLD), startS1, endS1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            message.append(scoreLine);
 
-        // Žlutá barva a tučné písmo pro skóre hráče 2
-        int startS2 = endS1 + " : ".length();
-        int endS2 = startS2 + s2.length();
-        message.setSpan(new ForegroundColorSpan(Color.parseColor("#FFCA28")), startS2, endS2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        message.setSpan(new StyleSpan(Typeface.BOLD), startS2, endS2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            // Zvětšení celého řádku se skóre 2x
+            message.setSpan(new RelativeSizeSpan(2.0f), 0, scoreLine.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
-        message.append("\n");
+            // Žlutá barva a tučné písmo pro skóre hráče 1
+            int startS1 = "Skóre: ".length();
+            int endS1 = startS1 + s1.length();
+            message.setSpan(new ForegroundColorSpan(Color.parseColor("#FFCA28")), startS1, endS1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            message.setSpan(new StyleSpan(Typeface.BOLD), startS1, endS1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+            // Žlutá barva a tučné písmo pro skóre hráče 2
+            int startS2 = endS1 + " : ".length();
+            int endS2 = startS2 + s2.length();
+            message.setSpan(new ForegroundColorSpan(Color.parseColor("#FFCA28")), startS2, endS2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            message.setSpan(new StyleSpan(Typeface.BOLD), startS2, endS2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+            message.append("
+");
+        }
 
         // Náběhy a čas hry v jednom řádku oddělené 5 mezerami, celý řádek zvětšený o 1/2 (1.5x)
         // Číslovky náběhů a času hry navíc zvětšené o 1/2 a obarvené žlutě (#FFCA28)
@@ -738,7 +746,9 @@ public class MainActivity extends AppCompatActivity {
         message.setSpan(new ForegroundColorSpan(Color.parseColor("#FFCA28")), startTimeNum, endTimeNum, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         message.setSpan(new StyleSpan(Typeface.BOLD), startTimeNum, endTimeNum, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
-        message.append("\n\n");
+        message.append("
+
+");
 
         // Řádek s cenou: "Cena: " 2x větší, "<číslo> Kč" 3x větší a červené (#FF0000)
         String priceLabel = "Cena: ";
@@ -759,18 +769,32 @@ public class MainActivity extends AppCompatActivity {
         float density = getResources().getDisplayMetrics().density;
         LinearLayout container = createDialogContainer();
 
-        TextView tvTitle = new TextView(this);
-        tvTitle.setText(styledWinner);
-        tvTitle.setTextColor(Color.WHITE);
-        tvTitle.setGravity(Gravity.CENTER);
-        tvTitle.setPadding(0, 0, 0, (int) (12 * density));
-        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-        );
-        titleParams.gravity = Gravity.CENTER_HORIZONTAL;
-        tvTitle.setLayoutParams(titleParams);
-        container.addView(tvTitle);
+        // Vítěze přidáme do dialogu jen tehdy, pokud nedošlo k vynulování přes "000"
+        if (!wasScoreReset) {
+            String winner = score1 > score2 ? "Vítěz: Hráč 1" : (score2 > score1 ? "Vítěz: Hráč 2" : "Remíza");
+
+            // Nadpis dialogu (Vítěz) zvětšený 3x, "Hráč 1" nebo "Hráč 2" zeleně (#00FF00)
+            SpannableString styledWinner = new SpannableString(winner);
+            styledWinner.setSpan(new RelativeSizeSpan(3.0f), 0, winner.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            int playerIdx = winner.indexOf("Hráč ");
+            if (playerIdx >= 0) {
+                styledWinner.setSpan(new ForegroundColorSpan(Color.parseColor("#00FF00")), playerIdx, winner.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                styledWinner.setSpan(new StyleSpan(Typeface.BOLD), playerIdx, winner.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+
+            TextView tvTitle = new TextView(this);
+            tvTitle.setText(styledWinner);
+            tvTitle.setTextColor(Color.WHITE);
+            tvTitle.setGravity(Gravity.CENTER);
+            tvTitle.setPadding(0, 0, 0, (int) (12 * density));
+            LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+            titleParams.gravity = Gravity.CENTER_HORIZONTAL;
+            tvTitle.setLayoutParams(titleParams);
+            container.addView(tvTitle);
+        }
 
         TextView tvMsg = new TextView(this);
         tvMsg.setText(message);
