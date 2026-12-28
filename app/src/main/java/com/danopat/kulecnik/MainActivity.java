@@ -440,7 +440,7 @@ public class MainActivity extends AppCompatActivity {
         String[][] rows = {
                 {"1", "2", "3", "4", "5"},
                 {"6", "7", "8", "9", "0"},
-                {"Enter", "⌫", "Zrušit"}
+                {"Potvrď", "Smaž", "Zrušit"}
         };
 
         for (int r = 0; r < rows.length; r++) {
@@ -465,19 +465,19 @@ public class MainActivity extends AppCompatActivity {
                 keyBtn.setAllCaps(false);
                 keyBtn.setSingleLine(true);
                 keyBtn.setTypeface(null, Typeface.BOLD);
-                keyBtn.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 28);
+                keyBtn.setTextSize(TypedValue.COMPLEX_UNIT_DIP, r < 2 ? 28 : 24);
                 keyBtn.setIncludeFontPadding(false);
                 keyBtn.setGravity(Gravity.CENTER);
                 keyBtn.setMinWidth(0);
                 keyBtn.setMinimumWidth(0);
                 keyBtn.setMinHeight(0);
                 keyBtn.setMinimumHeight(0);
-                keyBtn.setPadding((int) (10 * density), 0, (int) (10 * density), 0);
+                keyBtn.setPadding((int) (8 * density), 0, (int) (8 * density), 0);
 
                 int fillColor = Color.parseColor("#1565C0");
-                if ("Enter".equals(label)) {
+                if ("Potvrď".equals(label)) {
                     fillColor = Color.parseColor("#2E7D32");
-                } else if ("⌫".equals(label)) {
+                } else if ("Smaž".equals(label)) {
                     fillColor = Color.parseColor("#6A1B9A");
                 } else if ("Zrušit".equals(label)) {
                     fillColor = Color.parseColor("#B71C1C");
@@ -505,7 +505,7 @@ public class MainActivity extends AppCompatActivity {
 
                 keyBtn.setOnClickListener(v -> {
                     EditText target = activeInput[0];
-                    if ("Enter".equals(label)) {
+                    if ("Potvrď".equals(label)) {
                         int currentIdx = -1;
                         for (int idx = 0; idx < inputs.length; idx++) {
                             if (inputs[idx] == target) {
@@ -520,7 +520,7 @@ public class MainActivity extends AppCompatActivity {
                         } else if (onEnter != null) {
                             onEnter.run();
                         }
-                    } else if ("⌫".equals(label)) {
+                    } else if ("Smaž".equals(label)) {
                         Editable text = target.getText();
                         int len = text.length();
                         if (len > 0) {
