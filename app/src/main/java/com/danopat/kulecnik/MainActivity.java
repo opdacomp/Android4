@@ -329,10 +329,26 @@ public class MainActivity extends AppCompatActivity {
         message.setSpan(new ForegroundColorSpan(Color.parseColor("#FFCA28")), startS2, endS2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         message.setSpan(new StyleSpan(Typeface.BOLD), startS2, endS2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
-        // Zbytek textu standardní velikostí
+        // Náběhy a čas hry standardní velikostí
         message.append("\nNáběhy: ").append(String.valueOf(innings))
                .append("\nČas hry: ").append(timeStr)
-               .append("\n\nCena: ").append(String.valueOf(price)).append(" Kč");
+               .append("\n\n");
+
+        // Řádek s cenou: "Cena: " 2x větší, "<číslo> Kč" 3x větší a zelené
+        String priceLabel = "Cena: ";
+        String priceValueAndUnit = price + " Kč";
+
+        int startPriceLabel = message.length();
+        message.append(priceLabel);
+        int endPriceLabel = message.length();
+        message.setSpan(new RelativeSizeSpan(2.0f), startPriceLabel, endPriceLabel, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+        int startPriceValue = message.length();
+        message.append(priceValueAndUnit);
+        int endPriceValue = message.length();
+        message.setSpan(new RelativeSizeSpan(3.0f), startPriceValue, endPriceValue, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        message.setSpan(new ForegroundColorSpan(Color.parseColor("#81C784")), startPriceValue, endPriceValue, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        message.setSpan(new StyleSpan(Typeface.BOLD), startPriceValue, endPriceValue, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
         new AlertDialog.Builder(this)
                 .setTitle(winner)
