@@ -3,6 +3,7 @@ package com.danopat.kulecnik;
 import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -132,8 +133,23 @@ public class MainActivity extends AppCompatActivity {
         tvScore1.setBackgroundColor(bgColor);
         tvScore2.setBackgroundColor(bgColor);
 
-        tvPlayer1Label.setTextColor(activePlayer == 1 ? Color.parseColor("#00FF00") : Color.WHITE);
-        tvPlayer2Label.setTextColor(activePlayer == 2 ? Color.parseColor("#00FF00") : Color.WHITE);
+        if (activePlayer == 1) {
+            tvPlayer1Label.setTextColor(Color.parseColor("#FFD54F"));
+            tvPlayer1Label.setTextSize(24);
+            tvPlayer1Label.setTypeface(null, Typeface.BOLD);
+
+            tvPlayer2Label.setTextColor(Color.parseColor("#90A4AE"));
+            tvPlayer2Label.setTextSize(18);
+            tvPlayer2Label.setTypeface(null, Typeface.NORMAL);
+        } else {
+            tvPlayer1Label.setTextColor(Color.parseColor("#90A4AE"));
+            tvPlayer1Label.setTextSize(18);
+            tvPlayer1Label.setTypeface(null, Typeface.NORMAL);
+
+            tvPlayer2Label.setTextColor(Color.parseColor("#FFD54F"));
+            tvPlayer2Label.setTextSize(24);
+            tvPlayer2Label.setTypeface(null, Typeface.BOLD);
+        }
 
         int btnColor = isMinusMode ? Color.parseColor("#D32F2F") : Color.parseColor("#2E7D32");
         String prefix = isMinusMode ? "-" : "";
