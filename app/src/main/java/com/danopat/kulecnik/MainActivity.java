@@ -963,7 +963,7 @@ public class MainActivity extends AppCompatActivity {
 
             TextView tvTitle = createDialogTitle("O aplikaci");
             tvTitle.setTextColor(Color.parseColor("#0D47A1"));
-            tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
+            tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
             tvTitle.setPadding(0, 0, 0, (int) (12 * density));
             container.addView(tvTitle);
 
