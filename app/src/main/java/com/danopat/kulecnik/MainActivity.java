@@ -738,25 +738,30 @@ public class MainActivity extends AppCompatActivity {
             message.append("\n");
         }
 
-        // Náběhy a čas hry v jednom řádku oddělené 5 mezerami, celý řádek zvětšený o 1/2 (1.5x)
-        // Číslovky náběhů a času hry navíc zvětšené o 1/2 a obarvené žlutě (#FFCA28)
-        String inningsStr = String.valueOf(innings);
+        // Náběhy zobrazíme jen tehdy, pokud nedošlo k vynulování přes "000"
         int startStats = message.length();
-        message.append("Náběhy: ");
-        int startInningsNum = message.length();
-        message.append(inningsStr);
-        int endInningsNum = message.length();
-        message.append("     Čas hry: ");
+        if (!wasScoreReset) {
+            String inningsStr = String.valueOf(innings);
+            message.append("Náběhy: ");
+            int startInningsNum = message.length();
+            message.append(inningsStr);
+            int endInningsNum = message.length();
+            message.append("     ");
+
+            message.setSpan(new RelativeSizeSpan(1.5f), startInningsNum, endInningsNum, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            message.setSpan(new ForegroundColorSpan(Color.parseColor("#FFCA28")), startInningsNum, endInningsNum, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            message.setSpan(new StyleSpan(Typeface.BOLD), startInningsNum, endInningsNum, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+
+        // Čas hry se zobrazí vždy; pokud je samostatně (po "000"), zvětší se na 2.0x místo 1.5x
+        message.append("Čas hry: ");
         int startTimeNum = message.length();
         message.append(timeStr);
         int endTimeNum = message.length();
         int endStats = message.length();
 
-        message.setSpan(new RelativeSizeSpan(1.5f), startStats, endStats, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-
-        message.setSpan(new RelativeSizeSpan(1.5f), startInningsNum, endInningsNum, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        message.setSpan(new ForegroundColorSpan(Color.parseColor("#FFCA28")), startInningsNum, endInningsNum, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        message.setSpan(new StyleSpan(Typeface.BOLD), startInningsNum, endInningsNum, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        float statsScale = wasScoreReset ? 2.0f : 1.5f;
+        message.setSpan(new RelativeSizeSpan(statsScale), startStats, endStats, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
         message.setSpan(new RelativeSizeSpan(1.5f), startTimeNum, endTimeNum, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         message.setSpan(new ForegroundColorSpan(Color.parseColor("#FFCA28")), startTimeNum, endTimeNum, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
