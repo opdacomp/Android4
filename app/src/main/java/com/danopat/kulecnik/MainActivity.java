@@ -26,6 +26,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -33,6 +34,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import java.io.BufferedReader;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
@@ -217,11 +219,11 @@ public class MainActivity extends AppCompatActivity {
         tvScore2.setBackground(createBoxBackground(bgColor, stroke2, STROKE_WIDTH_PLAYER_DP, CORNER_RADIUS_PLAYER_DP));
         tvInnings.setBackground(createBoxBackground(boxFill, inningsStroke, STROKE_WIDTH_INNINGS_DP, CORNER_RADIUS_INNINGS_DP));
 
-        // Displeje Čas, Sazba, Cena: modrý rámeček 1 dp, rohy 10 dp
+        // Displeje Čas, Cena, Sazba: modrý rámeček 1 dp, rohy 10 dp
         int barStroke = Color.parseColor(COLOR_BORDER_BAR_ITEM);
         tvTime.setBackground(createBoxBackground(boxFill, barStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
-        tvRate.setBackground(createBoxBackground(boxFill, barStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
         tvPrice.setBackground(createBoxBackground(boxFill, barStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
+        tvRate.setBackground(createBoxBackground(boxFill, barStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
 
         // Tlačítka Konec hry a Menu: bílý rámeček 1 dp, rohy 10 dp, Menu s tmavým pozadím #050050
         int whiteStroke = Color.parseColor(COLOR_BORDER_BUTTON);
@@ -281,7 +283,7 @@ public class MainActivity extends AppCompatActivity {
         drawable.setShape(GradientDrawable.RECTANGLE);
         drawable.setColor(fillColor);
         float density = getResources().getDisplayMetrics().density;
-        drawable.setStroke((int) (strokeWidthDp * density), strokeColor);
+        drawable.setStroke(Math.max(1, Math.round(strokeWidthDp * density)), strokeColor);
         drawable.setCornerRadius(cornerRadiusDp * density);
         return drawable;
     }
@@ -291,28 +293,8 @@ public class MainActivity extends AppCompatActivity {
         drawable.setShape(GradientDrawable.OVAL);
         drawable.setColor(fillColor);
         float density = getResources().getDisplayMetrics().density;
-        drawable.setStroke((int) (strokeWidthDp * density), strokeColor);
+        drawable.setStroke(Math.max(1, Math.round(strokeWidthDp * density)), strokeColor);
         return drawable;
-    }
-
-    private String loadAssetText(String fileName) {
-        StringBuilder sb = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(getAssets().open(fileName), StandardCharsets.UTF_8))) {
-            String line;
-            boolean first = true;
-            while ((line = reader.readLine()) != null) {
-                if (!first) {
-                    sb.append("\n");
-                }
-                sb.append(line);
-                first = false;
-            }
-        } catch (Exception e) {
-            return "Soubor " + fileName + " nebyl nalezen v adresáři assets.";
-        }
-        String result = sb.toString();
-        return result.isEmpty() ? "Soubor " + fileName + " je prázdný." : result;
     }
 
     // --- POMOCNÉ METODY PRO SJEDNOCENÉ ZAOBLENÉ DIALOGY A VLASTNÍ KLÁVESNICI ---
@@ -366,6 +348,7 @@ public class MainActivity extends AppCompatActivity {
         btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         btn.setTypeface(null, Typeface.BOLD);
         btn.setSingleLine(true);
+        btn.setAllCaps(false);
         btn.setMinWidth(0);
         btn.setMinimumWidth(0);
         btn.setMinHeight(0);
@@ -597,6 +580,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private Dialog showCustomDialog(View view, boolean cancelable) {
+        return showCustomDialog(view, cancelable, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    }
+
+    private Dialog showCustomDialog(View view, boolean cancelable, int widthPx, int heightPx) {
         Dialog dialog = new Dialog(this);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(view);
@@ -604,10 +591,7 @@ public class MainActivity extends AppCompatActivity {
         dialog.setCanceledOnTouchOutside(cancelable);
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            dialog.getWindow().setLayout(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-            );
+            dialog.getWindow().setLayout(widthPx, heightPx);
             dialog.getWindow().setGravity(Gravity.CENTER);
             dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
         }
@@ -867,75 +851,6 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    private void showAboutDialog() {
-        float density = getResources().getDisplayMetrics().density;
-        int dialogWidthPx = (int) (700 * density);
-        int dialogHeightPx = (int) (500 * density);
-        int padH = (int) (24 * density);
-        int padV = (int) (20 * density);
-
-        LinearLayout container = new LinearLayout(this);
-        container.setOrientation(LinearLayout.VERTICAL);
-        container.setGravity(Gravity.CENTER_HORIZONTAL);
-        container.setPadding(padH, padV, padH, padV);
-        container.setLayoutParams(new ViewGroup.LayoutParams(dialogWidthPx, dialogHeightPx));
-        container.setBackground(createBoxBackground(
-                Color.parseColor("#E0E0E0"), // Světle šedé pozadí
-                Color.parseColor(COLOR_BORDER_INACTIVE),
-                1,
-                20
-        ));
-
-        TextView tvTitle = createDialogTitle("O aplikaci");
-        tvTitle.setTextColor(Color.parseColor("#0A192F"));
-        tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
-        tvTitle.setPadding(0, 0, 0, (int) (14 * density));
-        container.addView(tvTitle);
-
-        String infoText = loadAssetText("info.txt");
-
-        TextView tvInfo = new TextView(this);
-        tvInfo.setText(infoText);
-        tvInfo.setTextColor(Color.parseColor("#111111"));
-        tvInfo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
-        tvInfo.setGravity(Gravity.CENTER);
-        tvInfo.setLayoutParams(new ScrollView.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-        ));
-
-        ScrollView scrollView = new ScrollView(this);
-        LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                0,
-                1f
-        );
-        scrollParams.bottomMargin = (int) (16 * density);
-        scrollView.setLayoutParams(scrollParams);
-        scrollView.addView(tvInfo);
-        container.addView(scrollView);
-
-        Button btnClose = createDialogButton("Zavřít", Color.parseColor("#1565C0"));
-        LinearLayout.LayoutParams btnParams = (LinearLayout.LayoutParams) btnClose.getLayoutParams();
-        btnParams.gravity = Gravity.CENTER_HORIZONTAL;
-        btnClose.setLayoutParams(btnParams);
-        container.addView(btnClose);
-
-        Dialog dialog = new Dialog(this);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        dialog.setContentView(container);
-        dialog.setCancelable(true);
-        dialog.setCanceledOnTouchOutside(true);
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            dialog.getWindow().setLayout(dialogWidthPx, dialogHeightPx);
-            dialog.getWindow().setGravity(Gravity.CENTER);
-        }
-        dialog.show();
-
-        btnClose.setOnClickListener(v -> dialog.dismiss());
-    }
-
     private void showSettingsMenu() {
         float density = getResources().getDisplayMetrics().density;
         LinearLayout container = createDialogContainer();
@@ -1004,6 +919,105 @@ public class MainActivity extends AppCompatActivity {
                 }
             });
             buttonsWrapper.addView(itemBtn);
+        }
+    }
+
+    private String loadAssetText(String fileName) {
+        StringBuilder sb = new StringBuilder();
+        try (InputStream is = getAssets().open(fileName);
+             BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+            String line;
+            boolean first = true;
+            while ((line = reader.readLine()) != null) {
+                if (!first) {
+                    sb.append("\n");
+                }
+                sb.append(line);
+                first = false;
+            }
+        } catch (Exception e) {
+            return "Soubor " + fileName + " nebyl nalezen v adresáři assets.";
+        }
+        return sb.toString();
+    }
+
+    private void showAboutDialog() {
+        try {
+            float density = getResources().getDisplayMetrics().density;
+            int screenW = getResources().getDisplayMetrics().widthPixels;
+            int screenH = getResources().getDisplayMetrics().heightPixels;
+            int dialogW = Math.min((int) (700 * density), (int) (screenW * 0.94f));
+            int dialogH = Math.min((int) (500 * density), (int) (screenH * 0.90f));
+            int padH = (int) (24 * density);
+            int padV = (int) (20 * density);
+
+            String infoText = loadAssetText("info.txt");
+
+            LinearLayout container = new LinearLayout(this);
+            container.setOrientation(LinearLayout.VERTICAL);
+            container.setGravity(Gravity.CENTER_HORIZONTAL);
+            container.setPadding(padH, padV, padH, padV);
+            container.setBackground(createBoxBackground(
+                    Color.parseColor("#E0E0E0"),
+                    Color.parseColor("#424242"),
+                    1,
+                    20
+            ));
+
+            TextView tvTitle = createDialogTitle("O aplikaci");
+            tvTitle.setTextColor(Color.parseColor("#0D47A1"));
+            tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
+            tvTitle.setPadding(0, 0, 0, (int) (12 * density));
+            container.addView(tvTitle);
+
+            ScrollView scrollView = new ScrollView(this);
+            scrollView.setFillViewport(true);
+            LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    0,
+                    1f
+            );
+            scrollParams.bottomMargin = (int) (16 * density);
+            scrollView.setLayoutParams(scrollParams);
+
+            TextView tvInfo = new TextView(this);
+            tvInfo.setText(infoText);
+            tvInfo.setTextColor(Color.parseColor("#111111"));
+            tvInfo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+            tvInfo.setGravity(Gravity.CENTER);
+            tvInfo.setLayoutParams(new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            ));
+
+            scrollView.addView(tvInfo);
+            container.addView(scrollView);
+
+            Button btnClose = createDialogButton("Zavřít", Color.parseColor("#1565C0"));
+            LinearLayout.LayoutParams btnParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+            btnParams.gravity = Gravity.CENTER_HORIZONTAL;
+            btnClose.setLayoutParams(btnParams);
+            container.addView(btnClose);
+
+            Dialog dialog = new Dialog(this);
+            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+            dialog.setContentView(container, new ViewGroup.LayoutParams(dialogW, dialogH));
+            dialog.setCancelable(true);
+            dialog.setCanceledOnTouchOutside(true);
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                dialog.getWindow().setLayout(dialogW, dialogH);
+                dialog.getWindow().setGravity(Gravity.CENTER);
+                dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
+            }
+
+            btnClose.setOnClickListener(v -> dialog.dismiss());
+            dialog.show();
+        } catch (Throwable t) {
+            Toast.makeText(this, "Chyba: " + t.getClass().getSimpleName() + " - " + t.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
