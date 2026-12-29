@@ -306,21 +306,6 @@
                 android:typeface="monospace" />
 
             <TextView
-                android:id="@+id/tvRate"
-                android:layout_width="wrap_content"
-                android:layout_height="52dp"
-                android:layout_marginLeft="16dp"
-                android:background="#050C17"
-                android:gravity="center"
-                android:paddingLeft="16dp"
-                android:paddingRight="16dp"
-                android:text="Sazba: 100 Kč/h"
-                android:textColor="#FFD54F"
-                android:textSize="20dp"
-                android:textStyle="bold"
-                android:typeface="monospace" />
-
-            <TextView
                 android:id="@+id/tvPrice"
                 android:layout_width="wrap_content"
                 android:layout_height="52dp"
@@ -330,6 +315,21 @@
                 android:paddingLeft="16dp"
                 android:paddingRight="16dp"
                 android:text="Cena: 0 Kč"
+                android:textColor="#FFD54F"
+                android:textSize="20dp"
+                android:textStyle="bold"
+                android:typeface="monospace" />
+
+            <TextView
+                android:id="@+id/tvRate"
+                android:layout_width="wrap_content"
+                android:layout_height="52dp"
+                android:layout_marginLeft="16dp"
+                android:background="#050C17"
+                android:gravity="center"
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
+                android:text="Sazba: 100 Kč/h"
                 android:textColor="#81C784"
                 android:textSize="20dp"
                 android:textStyle="bold"
