@@ -28,9 +28,14 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
@@ -289,6 +294,25 @@ public class MainActivity extends AppCompatActivity {
         float density = getResources().getDisplayMetrics().density;
         drawable.setStroke((int) (strokeWidthDp * density), strokeColor);
         return drawable;
+    }
+
+    private String loadAssetText(String fileName) {
+        StringBuilder sb = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(getAssets().open(fileName), StandardCharsets.UTF_8))) {
+            String line;
+            boolean first = true;
+            while ((line = reader.readLine()) != null) {
+                if (!first) {
+                    sb.append("\n");
+                }
+                sb.append(line);
+                first = false;
+            }
+        } catch (IOException e) {
+            return "Soubor " + fileName + " nebyl nalezen v adresáři assets.";
+        }
+        return sb.toString();
     }
 
     // --- POMOCNÉ METODY PRO SJEDNOCENÉ ZAOBLENÉ DIALOGY A VLASTNÍ KLÁVESNICI ---
@@ -843,6 +867,61 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private void showAboutDialog() {
+        float density = getResources().getDisplayMetrics().density;
+        LinearLayout container = createDialogContainer();
+
+        TextView tvTitle = createDialogTitle("O aplikaci");
+        tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
+        tvTitle.setPadding(0, 0, 0, (int) (14 * density));
+        container.addView(tvTitle);
+
+        String infoText = loadAssetText("info.txt");
+
+        TextView tvInfo = new TextView(this);
+        tvInfo.setText(infoText);
+        tvInfo.setTextColor(Color.WHITE);
+        tvInfo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        tvInfo.setGravity(Gravity.CENTER);
+        tvInfo.setPadding(0, 0, 0, (int) (20 * density));
+
+        // Výpočet šířky dle nejdelšího řádku textu (s omezením na šířku obrazovky)
+        float maxLineWidth = 0f;
+        for (String line : infoText.split("\n")) {
+            float w = tvInfo.getPaint().measureText(line);
+            if (w > maxLineWidth) {
+                maxLineWidth = w;
+            }
+        }
+        int screenWidth = getResources().getDisplayMetrics().widthPixels;
+        int maxAllowedWidth = screenWidth - (int) (80 * density);
+        int targetWidth = (int) Math.min(Math.ceil(maxLineWidth) + (int) (8 * density), maxAllowedWidth);
+
+        LinearLayout.LayoutParams infoParams = new LinearLayout.LayoutParams(
+                Math.max(targetWidth, ViewGroup.LayoutParams.WRAP_CONTENT),
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        infoParams.gravity = Gravity.CENTER_HORIZONTAL;
+        tvInfo.setLayoutParams(infoParams);
+
+        ScrollView scrollView = new ScrollView(this);
+        scrollView.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
+        scrollView.addView(tvInfo);
+        container.addView(scrollView);
+
+        Button btnClose = createDialogButton("Zavřít", Color.parseColor("#1565C0"));
+        LinearLayout.LayoutParams btnParams = (LinearLayout.LayoutParams) btnClose.getLayoutParams();
+        btnParams.gravity = Gravity.CENTER_HORIZONTAL;
+        btnClose.setLayoutParams(btnParams);
+        container.addView(btnClose);
+
+        Dialog dialog = showCustomDialog(container, true);
+        btnClose.setOnClickListener(v -> dialog.dismiss());
+    }
+
     private void showSettingsMenu() {
         float density = getResources().getDisplayMetrics().density;
         LinearLayout container = createDialogContainer();
@@ -865,6 +944,7 @@ public class MainActivity extends AppCompatActivity {
                 "Maximum náběhů",
                 "Maximální skóre",
                 "Změna hesla",
+                "O aplikaci",
                 "Ukončit aplikaci"
         };
 
@@ -872,11 +952,17 @@ public class MainActivity extends AppCompatActivity {
 
         for (int i = 0; i < labels.length; i++) {
             final int index = i;
-            boolean isExit = (i == 4);
-            Button itemBtn = createDialogButton(
-                    labels[i],
-                    isExit ? Color.parseColor("#B71C1C") : Color.parseColor(COLOR_MENU_BG)
-            );
+            boolean isAbout = (i == 4);
+            boolean isExit = (i == 5);
+
+            int btnColor = Color.parseColor(COLOR_MENU_BG);
+            if (isAbout) {
+                btnColor = Color.parseColor("#2E7D32");
+            } else if (isExit) {
+                btnColor = Color.parseColor("#B71C1C");
+            }
+
+            Button itemBtn = createDialogButton(labels[i], btnColor);
             if (isExit) {
                 itemBtn.setTextColor(Color.parseColor("#FFCC80"));
             }
@@ -899,7 +985,8 @@ public class MainActivity extends AppCompatActivity {
                         maxScore = val; prefs.edit().putInt("max_score", val).apply(); updateUI();
                     }); break;
                     case 3: promptChangePassword(); break;
-                    case 4: confirmExitApp(); break;
+                    case 4: showAboutDialog(); break;
+                    case 5: confirmExitApp(); break;
                 }
             });
             buttonsWrapper.addView(itemBtn);
