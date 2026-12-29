@@ -36,7 +36,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
@@ -925,7 +924,7 @@ public class MainActivity extends AppCompatActivity {
     private String loadAssetText(String fileName) {
         StringBuilder sb = new StringBuilder();
         try (InputStream is = getAssets().open(fileName);
-             BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+             BufferedReader reader = new BufferedReader(new InputStreamReader(is, "UTF-8"))) {
             String line;
             boolean first = true;
             while ((line = reader.readLine()) != null) {
