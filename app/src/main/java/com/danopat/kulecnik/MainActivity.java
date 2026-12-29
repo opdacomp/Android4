@@ -33,7 +33,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import java.io.BufferedReader;
-import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
@@ -309,10 +308,11 @@ public class MainActivity extends AppCompatActivity {
                 sb.append(line);
                 first = false;
             }
-        } catch (IOException e) {
+        } catch (Exception e) {
             return "Soubor " + fileName + " nebyl nalezen v adresáři assets.";
         }
-        return sb.toString();
+        String result = sb.toString();
+        return result.isEmpty() ? "Soubor " + fileName + " je prázdný." : result;
     }
 
     // --- POMOCNÉ METODY PRO SJEDNOCENÉ ZAOBLENÉ DIALOGY A VLASTNÍ KLÁVESNICI ---
@@ -894,21 +894,25 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         int screenWidth = getResources().getDisplayMetrics().widthPixels;
-        int maxAllowedWidth = screenWidth - (int) (80 * density);
-        int targetWidth = (int) Math.min(Math.ceil(maxLineWidth) + (int) (8 * density), maxAllowedWidth);
+        int maxAllowedWidth = Math.max((int) (120 * density), screenWidth - (int) (80 * density));
+        int computedWidth = (int) Math.ceil(maxLineWidth) + (int) (16 * density);
+        int targetWidth = Math.max((int) (120 * density), Math.min(computedWidth, maxAllowedWidth));
 
-        LinearLayout.LayoutParams infoParams = new LinearLayout.LayoutParams(
-                Math.max(targetWidth, ViewGroup.LayoutParams.WRAP_CONTENT),
+        // TextView uvnitř ScrollView musí používat ScrollView.LayoutParams
+        ScrollView.LayoutParams infoParams = new ScrollView.LayoutParams(
+                targetWidth,
                 ViewGroup.LayoutParams.WRAP_CONTENT
         );
         infoParams.gravity = Gravity.CENTER_HORIZONTAL;
         tvInfo.setLayoutParams(infoParams);
 
         ScrollView scrollView = new ScrollView(this);
-        scrollView.setLayoutParams(new LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
-        ));
+        );
+        scrollParams.gravity = Gravity.CENTER_HORIZONTAL;
+        scrollView.setLayoutParams(scrollParams);
         scrollView.addView(tvInfo);
         container.addView(scrollView);
 
