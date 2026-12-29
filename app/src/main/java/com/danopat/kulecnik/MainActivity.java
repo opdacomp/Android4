@@ -963,14 +963,14 @@ public class MainActivity extends AppCompatActivity {
 
             TextView tvTitle = createDialogTitle("O aplikaci");
             tvTitle.setTextColor(Color.parseColor("#0D47A1"));
-            tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+            tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 30);
             tvTitle.setPadding(0, 0, 0, (int) (12 * density));
             container.addView(tvTitle);
 
             TextView tvInfo = new TextView(this);
             tvInfo.setText(infoText);
             tvInfo.setTextColor(Color.parseColor("#111111"));
-            tvInfo.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 24);
+            tvInfo.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
             tvInfo.setGravity(Gravity.CENTER);
 
             // Výpočet šířky podle nejdelšího řádku textu s limitem podle šířky displeje
