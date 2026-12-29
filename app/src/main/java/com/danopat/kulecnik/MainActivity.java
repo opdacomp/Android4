@@ -945,8 +945,6 @@ public class MainActivity extends AppCompatActivity {
             float density = getResources().getDisplayMetrics().density;
             int screenW = getResources().getDisplayMetrics().widthPixels;
             int screenH = getResources().getDisplayMetrics().heightPixels;
-            int dialogW = Math.min((int) (700 * density), (int) (screenW * 0.94f));
-            int dialogH = Math.min((int) (500 * density), (int) (screenH * 0.90f));
             int padH = (int) (24 * density);
             int padV = (int) (20 * density);
 
@@ -969,26 +967,47 @@ public class MainActivity extends AppCompatActivity {
             tvTitle.setPadding(0, 0, 0, (int) (12 * density));
             container.addView(tvTitle);
 
-            ScrollView scrollView = new ScrollView(this);
-            scrollView.setFillViewport(true);
-            LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    0,
-                    1f
-            );
-            scrollParams.bottomMargin = (int) (16 * density);
-            scrollView.setLayoutParams(scrollParams);
-
             TextView tvInfo = new TextView(this);
             tvInfo.setText(infoText);
             tvInfo.setTextColor(Color.parseColor("#111111"));
-            tvInfo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+            tvInfo.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 24);
             tvInfo.setGravity(Gravity.CENTER);
+
+            // Výpočet šířky podle nejdelšího řádku textu s limitem podle šířky displeje
+            float maxLineWidth = 0f;
+            for (String line : infoText.split("\n")) {
+                float w = tvInfo.getPaint().measureText(line);
+                if (w > maxLineWidth) {
+                    maxLineWidth = w;
+                }
+            }
+            float titleWidth = tvTitle.getPaint().measureText("O aplikaci");
+            float contentWidth = Math.max(maxLineWidth, titleWidth);
+            int maxInnerWidth = Math.max((int) (160 * density), (int) (screenW * 0.90f) - 2 * padH);
+            int targetInnerWidth = Math.min((int) Math.ceil(contentWidth) + (int) (12 * density), maxInnerWidth);
+
             tvInfo.setLayoutParams(new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    targetInnerWidth,
                     ViewGroup.LayoutParams.WRAP_CONTENT
             ));
 
+            // Odhad výšky textu pro bezpečné omezení výšky ScrollView na obrazovce
+            int widthSpec = View.MeasureSpec.makeMeasureSpec(targetInnerWidth, View.MeasureSpec.EXACTLY);
+            int heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+            tvInfo.measure(widthSpec, heightSpec);
+            int measuredTextHeight = tvInfo.getMeasuredHeight();
+
+            int maxScrollHeight = Math.max((int) (100 * density), (int) (screenH * 0.65f));
+            int targetScrollHeight = Math.min(measuredTextHeight, maxScrollHeight);
+
+            ScrollView scrollView = new ScrollView(this);
+            LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(
+                    targetInnerWidth,
+                    targetScrollHeight
+            );
+            scrollParams.gravity = Gravity.CENTER_HORIZONTAL;
+            scrollParams.bottomMargin = (int) (16 * density);
+            scrollView.setLayoutParams(scrollParams);
             scrollView.addView(tvInfo);
             container.addView(scrollView);
 
@@ -1003,12 +1022,18 @@ public class MainActivity extends AppCompatActivity {
 
             Dialog dialog = new Dialog(this);
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-            dialog.setContentView(container, new ViewGroup.LayoutParams(dialogW, dialogH));
+            dialog.setContentView(container, new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            ));
             dialog.setCancelable(true);
             dialog.setCanceledOnTouchOutside(true);
             if (dialog.getWindow() != null) {
                 dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-                dialog.getWindow().setLayout(dialogW, dialogH);
+                dialog.getWindow().setLayout(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                );
                 dialog.getWindow().setGravity(Gravity.CENTER);
                 dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
             }
