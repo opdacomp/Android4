@@ -869,9 +869,25 @@ public class MainActivity extends AppCompatActivity {
 
     private void showAboutDialog() {
         float density = getResources().getDisplayMetrics().density;
-        LinearLayout container = createDialogContainer();
+        int dialogWidthPx = (int) (700 * density);
+        int dialogHeightPx = (int) (500 * density);
+        int padH = (int) (24 * density);
+        int padV = (int) (20 * density);
+
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setGravity(Gravity.CENTER_HORIZONTAL);
+        container.setPadding(padH, padV, padH, padV);
+        container.setLayoutParams(new ViewGroup.LayoutParams(dialogWidthPx, dialogHeightPx));
+        container.setBackground(createBoxBackground(
+                Color.parseColor("#E0E0E0"), // Světle šedé pozadí
+                Color.parseColor(COLOR_BORDER_INACTIVE),
+                1,
+                20
+        ));
 
         TextView tvTitle = createDialogTitle("O aplikaci");
+        tvTitle.setTextColor(Color.parseColor("#0A192F"));
         tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
         tvTitle.setPadding(0, 0, 0, (int) (14 * density));
         container.addView(tvTitle);
@@ -880,38 +896,21 @@ public class MainActivity extends AppCompatActivity {
 
         TextView tvInfo = new TextView(this);
         tvInfo.setText(infoText);
-        tvInfo.setTextColor(Color.WHITE);
+        tvInfo.setTextColor(Color.parseColor("#111111"));
         tvInfo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         tvInfo.setGravity(Gravity.CENTER);
-        tvInfo.setPadding(0, 0, 0, (int) (20 * density));
-
-        // Výpočet šířky dle nejdelšího řádku textu (s omezením na šířku obrazovky)
-        float maxLineWidth = 0f;
-        for (String line : infoText.split("\n")) {
-            float w = tvInfo.getPaint().measureText(line);
-            if (w > maxLineWidth) {
-                maxLineWidth = w;
-            }
-        }
-        int screenWidth = getResources().getDisplayMetrics().widthPixels;
-        int maxAllowedWidth = Math.max((int) (120 * density), screenWidth - (int) (80 * density));
-        int computedWidth = (int) Math.ceil(maxLineWidth) + (int) (16 * density);
-        int targetWidth = Math.max((int) (120 * density), Math.min(computedWidth, maxAllowedWidth));
-
-        // TextView uvnitř ScrollView musí používat ScrollView.LayoutParams
-        ScrollView.LayoutParams infoParams = new ScrollView.LayoutParams(
-                targetWidth,
+        tvInfo.setLayoutParams(new ScrollView.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
-        );
-        infoParams.gravity = Gravity.CENTER_HORIZONTAL;
-        tvInfo.setLayoutParams(infoParams);
+        ));
 
         ScrollView scrollView = new ScrollView(this);
         LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                0,
+                1f
         );
-        scrollParams.gravity = Gravity.CENTER_HORIZONTAL;
+        scrollParams.bottomMargin = (int) (16 * density);
         scrollView.setLayoutParams(scrollParams);
         scrollView.addView(tvInfo);
         container.addView(scrollView);
@@ -922,7 +921,18 @@ public class MainActivity extends AppCompatActivity {
         btnClose.setLayoutParams(btnParams);
         container.addView(btnClose);
 
-        Dialog dialog = showCustomDialog(container, true);
+        Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(container);
+        dialog.setCancelable(true);
+        dialog.setCanceledOnTouchOutside(true);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            dialog.getWindow().setLayout(dialogWidthPx, dialogHeightPx);
+            dialog.getWindow().setGravity(Gravity.CENTER);
+        }
+        dialog.show();
+
         btnClose.setOnClickListener(v -> dialog.dismiss());
     }
 
