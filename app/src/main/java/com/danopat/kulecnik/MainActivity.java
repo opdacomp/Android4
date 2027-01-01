@@ -147,6 +147,10 @@ public class MainActivity extends AppCompatActivity {
         btnReset.setTextSize(TypedValue.COMPLEX_UNIT_DIP, BAR_TEXT_SIZE_DP);
         btnSettings.setTextSize(TypedValue.COMPLEX_UNIT_DIP, BAR_TEXT_SIZE_DP);
 
+        // Zvětšení znaků + a - na 1,5násobek (50 sp)
+        btnMinus.setTextSize(TypedValue.COMPLEX_UNIT_SP, 50f);
+        btnAddCustom.setTextSize(TypedValue.COMPLEX_UNIT_SP, 50f);
+
         btnSwitchPlayer.setOnClickListener(v -> {
             if (isMinusMode) {
                 innings = Math.max(1, innings - 1);
@@ -185,7 +189,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void promptCustomPoints() {
-        promptNumber("Přičíst body (0–" + maxScore + ")", 0, 0, maxScore, val -> {
+        promptNumber("Přičíst body (0–" + maxScore + ")", 0, 0, maxScore, true, val -> {
             if (activePlayer == 1) {
                 score1 = Math.max(0, Math.min(maxScore, score1 + val));
             } else {
@@ -290,7 +294,7 @@ public class MainActivity extends AppCompatActivity {
         btnMinus.setBackground(createCircleBackground(minusColor, whiteStroke, STROKE_WIDTH_BUTTON_DP));
 
         boolean customEnabled = buttonsEnabled && !isMinusMode;
-        int customBg = customEnabled ? Color.parseColor("#00A000") : disabledBg;
+        int customBg = customEnabled ? Color.parseColor("#1B5E20") : disabledBg;
         int customTextColor = customEnabled ? Color.WHITE : disabledText;
         btnAddCustom.setEnabled(customEnabled);
         btnAddCustom.setBackground(createCircleBackground(customBg, whiteStroke, STROKE_WIDTH_BUTTON_DP));
@@ -1145,22 +1149,34 @@ public class MainActivity extends AppCompatActivity {
     private interface IntCallback { void onResult(int val); }
 
     private void promptNumber(String title, int current, int min, int max, IntCallback cb) {
+        promptNumber(title, current, min, max, false, cb);
+    }
+
+    private void promptNumber(String title, int current, int min, int max, boolean clearInitially, IntCallback cb) {
         LinearLayout container = createDialogContainer();
 
         container.addView(createDialogTitle(title));
 
         int maxDigits = String.valueOf(max).length();
         EditText input = createDialogInput(null, InputType.TYPE_CLASS_NUMBER, maxDigits);
-        input.setText(String.valueOf(current));
-        input.setSelection(input.getText().length());
+        input.setCursorVisible(true);
+        if (!clearInitially) {
+            input.setText(String.valueOf(current));
+            input.setSelection(input.getText().length());
+        }
         container.addView(input);
 
         final Dialog[] dialogRef = new Dialog[1];
         LinearLayout keyboard = createNumericKeyboard(
                 new EditText[]{input},
                 () -> {
+                    String raw = input.getText().toString().trim();
+                    if (raw.isEmpty()) {
+                        Toast.makeText(this, "Zadejte číslo!", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
                     try {
-                        int val = Integer.parseInt(input.getText().toString());
+                        int val = Integer.parseInt(raw);
                         if (val >= min && val <= max) {
                             dialogRef[0].dismiss();
                             cb.onResult(val);
