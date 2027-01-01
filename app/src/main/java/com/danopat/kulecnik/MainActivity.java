@@ -51,14 +51,14 @@ public class MainActivity extends AppCompatActivity {
     private static final int STROKE_WIDTH_PLAYER_DP = 3;   // Oba hráči 3 dp
     private static final int STROKE_WIDTH_INNINGS_DP = 2;  // Náběhy 2 dp
     private static final int STROKE_WIDTH_BUTTON_DP = 2;   // Kulatá tlačítka 2 dp
-    private static final int STROKE_WIDTH_BAR_ITEM_DP = 1; // Menu, Konec hry, Čas, Sazba, Cena 1 dp
+    private static final int STROKE_WIDTH_BAR_ITEM_DP = 1; // Menu, 000, Konec hry, Čas, Sazba, Cena 1 dp
 
     private static final int CORNER_RADIUS_PLAYER_DP = 16;   // Zaoblení rohů hráčů
     private static final int CORNER_RADIUS_INNINGS_DP = 8;   // Menší rohy u náběhů
-    private static final int CORNER_RADIUS_BAR_ITEM_DP = 10; // Stejné rohy pro Menu, Konec hry, Čas, Sazba, Cena
+    private static final int CORNER_RADIUS_BAR_ITEM_DP = 10; // Stejné rohy pro Menu, 000, Konec hry, Čas, Sazba, Cena
 
     private static final float LABEL_TEXT_SIZE_DP = 24f;   // Velikost písma popisků (Hráč 1, Hráč 2, Náběhy)
-    private static final float BAR_TEXT_SIZE_DP = 20f;     // Velikost písma ve spodní liště (Čas, Sazba, Cena, Konec hry, Menu)
+    private static final float BAR_TEXT_SIZE_DP = 20f;     // Velikost písma ve spodní liště (Čas, Sazba, Cena, Konec hry, 000, Menu)
 
     private int score1 = 0, score2 = 0, innings = 1, activePlayer = 1;
     private boolean isMinusMode = false, isGameOver = false, wasScoreReset = false, isControlsLocked = false;
@@ -143,6 +143,7 @@ public class MainActivity extends AppCompatActivity {
         tvRate.setTextSize(TypedValue.COMPLEX_UNIT_DIP, BAR_TEXT_SIZE_DP);
         tvPrice.setTextSize(TypedValue.COMPLEX_UNIT_DIP, BAR_TEXT_SIZE_DP);
         btnGameOver.setTextSize(TypedValue.COMPLEX_UNIT_DIP, BAR_TEXT_SIZE_DP);
+        btnReset.setTextSize(TypedValue.COMPLEX_UNIT_DIP, BAR_TEXT_SIZE_DP);
         btnSettings.setTextSize(TypedValue.COMPLEX_UNIT_DIP, BAR_TEXT_SIZE_DP);
 
         btnSwitchPlayer.setOnClickListener(v -> {
@@ -198,7 +199,7 @@ public class MainActivity extends AppCompatActivity {
         tvScore1.setText(String.valueOf(score1));
         tvScore2.setText(String.valueOf(score2));
         tvInnings.setText(String.valueOf(innings));
-        tvRate.setText("Sazba: " + hourlyRate + " Kč/h");
+        tvRate.setText(hourlyRate + " Kč/h");
 
         boolean limitReached = (innings >= maxInnings) || (score1 >= maxScore) || (score2 >= maxScore);
         if (!limitReached) {
@@ -224,12 +225,14 @@ public class MainActivity extends AppCompatActivity {
         tvPrice.setBackground(createBoxBackground(boxFill, barStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
         tvRate.setBackground(createBoxBackground(boxFill, barStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
 
-        // Tlačítka Konec hry a Menu: bílý rámeček 1 dp, rohy 10 dp, Menu s tmavým pozadím #050050
+        // Tlačítka Konec hry, 000 a Menu: bílý rámeček 1 dp, rohy 10 dp
         int whiteStroke = Color.parseColor(COLOR_BORDER_BUTTON);
         int gameOverFill = Color.parseColor("#1565C0");
+        int resetFill = Color.parseColor("#1C1C1C");
         int menuDarkFill = Color.parseColor(COLOR_MENU_BG);
 
         btnGameOver.setBackground(createBoxBackground(gameOverFill, whiteStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
+        btnReset.setBackground(createBoxBackground(resetFill, whiteStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
         btnSettings.setBackground(createBoxBackground(menuDarkFill, whiteStroke, STROKE_WIDTH_BAR_ITEM_DP, CORNER_RADIUS_BAR_ITEM_DP));
 
         // Zvýraznění barvy a tučnosti aktivního hráče (velikost zůstává 24 dp)
@@ -271,8 +274,6 @@ public class MainActivity extends AppCompatActivity {
 
         int minusColor = isMinusMode ? Color.parseColor("#FFA000") : Color.parseColor("#6A1B9A");
         btnMinus.setBackground(createCircleBackground(minusColor, whiteStroke, STROKE_WIDTH_BUTTON_DP));
-
-        btnReset.setBackground(createCircleBackground(Color.parseColor("#1C1C1C"), whiteStroke, STROKE_WIDTH_BUTTON_DP));
 
         updateTimeAndPrice();
     }
