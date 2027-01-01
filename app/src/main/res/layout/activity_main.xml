@@ -262,7 +262,7 @@
                 android:padding="2dp"
                 android:text="−"
                 android:textColor="#FFFFFF"
-                android:textSize="33sp"
+                android:textSize="50sp"
                 android:textStyle="bold" />
 
             <Button
@@ -270,7 +270,7 @@
                 android:layout_width="84dp"
                 android:layout_height="84dp"
                 android:layout_margin="14dp"
-                android:background="#00A000"
+                android:background="#007000"
                 android:gravity="center"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
@@ -280,7 +280,7 @@
                 android:padding="2dp"
                 android:text="+"
                 android:textColor="#FFFFFF"
-                android:textSize="33sp"
+                android:textSize="50sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
