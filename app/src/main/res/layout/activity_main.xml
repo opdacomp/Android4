@@ -270,7 +270,7 @@
                 android:layout_width="84dp"
                 android:layout_height="84dp"
                 android:layout_margin="14dp"
-                android:background="#00838F"
+                android:background="#00A000"
                 android:gravity="center"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
