@@ -70,7 +70,7 @@ public class MainActivity extends AppCompatActivity {
 
     private TextView tvPlayer1Label, tvPlayer2Label, tvInningsLabel, tvScore1, tvScore2, tvInnings;
     private TextView tvTime, tvRate, tvPrice;
-    private Button btnAdd1, btnAdd2, btnAdd10, btnAdd20, btnMinus, btnSwitchPlayer, btnReset;
+    private Button btnAdd1, btnAdd2, btnAdd10, btnAdd20, btnMinus, btnAddCustom, btnSwitchPlayer, btnReset;
     private Button btnSettings, btnGameOver;
 
     private final Handler timerHandler = new Handler(Looper.getMainLooper());
@@ -127,6 +127,7 @@ public class MainActivity extends AppCompatActivity {
         btnAdd10 = findViewById(R.id.btnAdd10);
         btnAdd20 = findViewById(R.id.btnAdd20);
         btnMinus = findViewById(R.id.btnMinus);
+        btnAddCustom = findViewById(R.id.btnAddCustom);
         btnReset = findViewById(R.id.btnReset);
         btnSettings = findViewById(R.id.btnSettings);
         btnGameOver = findViewById(R.id.btnGameOver);
@@ -176,9 +177,22 @@ public class MainActivity extends AppCompatActivity {
             updateUI();
         });
 
+        btnAddCustom.setOnClickListener(v -> promptCustomPoints());
+
         btnReset.setOnClickListener(v -> confirmReset());
         btnGameOver.setOnClickListener(v -> confirmGameOver());
         btnSettings.setOnClickListener(v -> showSettingsMenu());
+    }
+
+    private void promptCustomPoints() {
+        promptNumber("Přičíst body (0–" + maxScore + ")", 0, 0, maxScore, val -> {
+            if (activePlayer == 1) {
+                score1 = Math.max(0, Math.min(maxScore, score1 + val));
+            } else {
+                score2 = Math.max(0, Math.min(maxScore, score2 + val));
+            }
+            updateUI();
+        });
     }
 
     private void addPoints(int value) {
@@ -274,6 +288,12 @@ public class MainActivity extends AppCompatActivity {
 
         int minusColor = isMinusMode ? Color.parseColor("#FFA000") : Color.parseColor("#6A1B9A");
         btnMinus.setBackground(createCircleBackground(minusColor, whiteStroke, STROKE_WIDTH_BUTTON_DP));
+
+        int customBg = buttonsEnabled ? Color.parseColor("#00838F") : disabledBg;
+        btnAddCustom.setEnabled(buttonsEnabled);
+        btnAddCustom.setBackground(createCircleBackground(customBg, whiteStroke, STROKE_WIDTH_BUTTON_DP));
+        btnAddCustom.setTextColor(btnTextColor);
+        btnAddCustom.setText("+");
 
         updateTimeAndPrice();
     }
