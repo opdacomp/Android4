@@ -116,7 +116,7 @@
                     android:textColor="#FFCA28"
                     android:textSize="50dp"
                     android:textStyle="bold"
-                    :typeface="monospace" />
+                    android:typeface="monospace" />
             </LinearLayout>
 
             <LinearLayout
@@ -139,7 +139,7 @@
                     android:id="@+id/tvScore2"
                     android:layout_width="210dp"
                     android:layout_height="wrap_content"
-                    android:background="#050C17"
+                    :background="#050C17"
                     android:gravity="center"
                     android:padding="8dp"
                     android:text="0"
@@ -259,8 +259,8 @@
                 android:maxLines="1"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
-                android:padding="2dp"
-                android:text="−"
-                android:textColor="#FFFFFF"
-                android:textSize="33sp"
-                android:textStyle="bold" />
+android:padding="2dp"
+android:text="−"
+android:textColor="#FFFFFF"
+android:textSize="33sp"
+android:textStyle="bold" />
