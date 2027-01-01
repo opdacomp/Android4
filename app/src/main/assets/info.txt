@@ -8,6 +8,6 @@ tlačítka 1, 2, 10, 20 - přičítají dané body
 tlačítko mínus - odečítá body
 tlačítko mínus a hráč - odečítá náběh
 tlačítko 000 - nuluje počítadla, čas a cena běží dál
-tlačítko plus - připíše body pomocí klívesnice
+tlačítko plus - připíše body pomocí klávesnice
 
 Přeji příjemnou zábavu.
