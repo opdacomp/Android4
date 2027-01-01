@@ -289,10 +289,12 @@ public class MainActivity extends AppCompatActivity {
         int minusColor = isMinusMode ? Color.parseColor("#FFA000") : Color.parseColor("#6A1B9A");
         btnMinus.setBackground(createCircleBackground(minusColor, whiteStroke, STROKE_WIDTH_BUTTON_DP));
 
-        int customBg = buttonsEnabled ? Color.parseColor("#00838F") : disabledBg;
-        btnAddCustom.setEnabled(buttonsEnabled);
+        boolean customEnabled = buttonsEnabled && !isMinusMode;
+        int customBg = customEnabled ? Color.parseColor("#00A000") : disabledBg;
+        int customTextColor = customEnabled ? Color.WHITE : disabledText;
+        btnAddCustom.setEnabled(customEnabled);
         btnAddCustom.setBackground(createCircleBackground(customBg, whiteStroke, STROKE_WIDTH_BUTTON_DP));
-        btnAddCustom.setTextColor(btnTextColor);
+        btnAddCustom.setTextColor(customTextColor);
         btnAddCustom.setText("+");
 
         updateTimeAndPrice();
