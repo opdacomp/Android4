@@ -1,4 +1,4 @@
-Počítadlo pro kulečník v.1
+Počítadlo pro kulečník v.1.2
 Aplikaci navrhl a vytvořil Dan Opat
 v Ústí nad Labem 2026
 
@@ -8,5 +8,6 @@ tlačítka 1, 2, 10, 20 - přičítají dané body
 tlačítko mínus - odečítá body
 tlačítko mínus a hráč - odečítá náběh
 tlačítko 000 - nuluje počítadla, čas a cena běží dál
+tlačítko plus - připíše body pomocí klívesnice
 
 Přeji příjemnou zábavu.
